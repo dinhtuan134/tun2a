@@ -1,0 +1,24 @@
+.newsShelf{background:#10171e;border:1px solid #273644;margin:12px 0;padding:0 14px;border-radius:12px}
+.newsShelf summary{padding:12px 0;font-size:14px;color:#7ac6ff}
+.feedBody{max-height:53vh;overflow:auto;overscroll-behavior:contain}
+.feedFilters{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.feedFilters button{font-size:13px;padding:8px;background:#1a2732;color:#c8d5e1;border-radius:8px}
+.feedFilters button[aria-pressed=true]{background:#6de0c9;color:#072427}
+.feedLink{display:block;padding:11px 0;border-top:1px solid #26303c;color:#f2f6fa;font-size:14px}
+.feedLink small{color:#8fdecf;margin:0 0 4px}.feedLink b{font-weight:520}
+.missFeed{color:#ffcf76;margin:0 0 9px;font-size:14px}
+.macShelf{background:#0b191b;border-color:#234943}
+.macShelf summary{color:#68ebd2;cursor:pointer;line-height:1.5}
+.macName{font-size:16px;font-weight:650}
+.macBrief{color:#c0d9d8;margin-left:16px;font-weight:450;font-size:14px}
+.macBrief.late,.macShelf .waiting{color:#ffd580}
+.macTools{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:5px 0 8px}
+.macTimes,.macAlert{font-size:14px;color:#b5c8ca}
+.macAlert{line-height:1.55}
+.macReload{color:#64ebce;border:1px solid #345a56;border-radius:9px;min-width:82px;padding:9px;font-size:14px}
+.macList{max-height:50vh;overflow:auto;overscroll-behavior:contain;margin-bottom:8px}
+.macShelf .feedLink{font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+.macShelf .feedLink small{font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 12px}
+.macShelf .feedLink .filed{color:#bed9fa}
+.macShelf .feedFilters button{font-size:14px;min-height:38px}
+@media(max-width:600px){.macBrief{display:block;margin:3px 0 0 18px}.macTimes{font-size:13px}.macTools{gap:6px}.macShelf .feedFilters{flex-wrap:nowrap;overflow-x:auto}.macShelf .feedFilters button{flex-shrink:0}}
