@@ -1,0 +1,55 @@
+name: Refresh public observations
+on:
+  schedule:
+    - cron: '8,38 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [gh-pages]
+    paths: ['.github/workflows/refresh.yml', 'reader/**']
+permissions:
+  contents: write
+concurrency:
+  group: public-data
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          fetch-depth: 0
+      - name: Load last successful observations
+        run: |
+          mkdir -p reader/website
+          for file in news.json market.json; do
+            git show "origin/public-data:$file" > "reader/website/$file" 2>/dev/null || cp "$file" "reader/website/$file"
+          done
+      - name: RSS
+        id: rss
+        continue-on-error: true
+        run: python3 reader/collect.py
+      - name: Market
+        id: market
+        continue-on-error: true
+        run: python3 reader/market.py
+      - name: Publish data only
+        run: |
+          cp reader/website/{news,market}.json "$RUNNER_TEMP/"
+          if git show-ref --verify --quiet refs/remotes/origin/public-data; then
+            git switch -c public-data origin/public-data
+          else
+            git switch --orphan public-data
+          fi
+          cp "$RUNNER_TEMP/"{news,market}.json .
+          git add news.json market.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh public RSS and market observations"
+            git push origin HEAD:public-data
+          fi
+      - name: Flag failed sources
+        if: steps.rss.outcome == 'failure' || steps.market.outcome == 'failure'
+        run: exit 1
