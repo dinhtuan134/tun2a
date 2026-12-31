@@ -55,17 +55,32 @@ def parse(xml, source):
         found[url] = dict(title=title, url=url, published=utc(stamp))
     return sorted(found.values(),key=lambda it:it['published'] or '',reverse=True)[:8]
 
-def collect(source):
+def fetch_rows(source,suffix=''):
     rows = []
     try:
-        req = Request(source['url'], headers={'User-Agent':'Tun2a/1.0 (personal RSS reader)', 'Accept':'application/rss+xml, application/xml, text/xml, */*'})
+        url=source['url']+suffix
+        req = Request(url, headers={'Cache-Control':'no-cache', 'User-Agent':'Tun2a/1.0 (personal RSS reader)', 'Accept':'application/rss+xml, application/xml, text/xml, */*'})
         with urlopen(req, timeout=20) as response:
             body = response.read(4_000_001)
             if len(body)>4_000_000 or not allowed(response.url,source['host']):
                 raise ValueError('Unexpected response')
         rows = parse(body, source)
+        if not rows: print('::warning::'+source['host']+' no valid articles')
     except Exception as err:
         print('::warning::'+source['host']+' '+type(err).__name__)
+    return rows
+
+def collect(source):
+    rows=fetch_rows(source)
+    if source['host']=='vnexpress.net':
+        # Regional RSS caches sometimes drop a recently published story.
+        extra=fetch_rows(source,'?ts='+str(int(datetime.now(timezone.utc).timestamp())))
+        merged={}
+        for row in rows+extra:
+            prior=merged.get(row['url'])
+            if not prior or (row['published'] or '')>(prior['published'] or ''):
+                merged[row['url']]=row
+        rows=sorted(merged.values(),key=lambda row:row['published'] or '',reverse=True)[:8]
     print(source['host'], len(rows))
     return dict(source, items=rows)
 
@@ -82,6 +97,8 @@ if __name__=='__main__':
             last=by_url.get(feed['url'])
             if last and last['items'] and (not feed['items'] or
                     (feed['items'][0]['published'] or '')<(last['items'][0]['published'] or '')):
+                if feed['items']:
+                    print('::warning::'+feed['host']+' latest publication predates saved feed')
                 feed.update(items=last['items'],cachedAt=last.get('cachedAt',saved['checked']))
     out=dict(checked=datetime.now(timezone.utc).isoformat(),feeds=feeds)
     (ROOT/'website'/'news.json').write_text(json.dumps(out,ensure_ascii=False),encoding='utf8')
