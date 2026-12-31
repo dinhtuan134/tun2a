@@ -117,3 +117,17 @@ select,.picks button,.picks select,.fixed90{color:#d3dce8;border-color:#313742;b
 .factorLine p{font-size:15px;margin:6px 0}
 .factorLine a{font-size:14px}
 .fact .measure strong{font-weight:600}
+.stBar{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin:10px 0 14px}
+.stBar small,.stBox small{display:block;color:var(--muted);line-height:1.5}
+.stBox{margin:18px 0;padding:16px;border-radius:14px;border:1px solid #29423e;background:#101b1c}
+.stBox h3{font-size:18px;margin:9px 0}.stBox .stCompare,.stBox summary{color:var(--aqua);font-weight:650}
+.stBox details{border-top:1px solid #314141;padding:12px 0 4px;margin-top:10px}
+.stBox summary{cursor:pointer;font-size:14px}.stBox .ext{margin:0;font-size:13px}
+.stScroll{overflow-x:auto;max-width:100%;margin:10px 0}
+.stScroll table{font-size:13px;font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse}
+.stScroll caption{text-align:left;color:var(--muted);padding:6px 0}
+.stScroll td,.stScroll th{padding:8px 5px;border-bottom:1px solid #2e4241;text-align:right;white-space:nowrap}
+.stScroll th:first-child{text-align:left;white-space:normal}
+@media(max-width:540px){.stBox{padding:12px 10px;margin:14px -6px}.stBar .seg button{font-size:12px;padding:9px}.stScroll td,.stScroll th{padding:7px 3px}}
+.world .cell.na{position:relative}.stOld{position:absolute;right:6px;top:3px;color:#a6adbc;font-size:14px;line-height:1}
+@media(max-width:520px){.stOld{right:2px;top:2px;font-size:12px}}

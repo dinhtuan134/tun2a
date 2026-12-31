@@ -18,7 +18,7 @@ async function readPublic(file){
  return mergeMarket(a.value,b.value)
 }
 function mergeMarket(a,b){
- const latest={...a.latest}
+ const latest={...a.latest},history={...a.history}
  for(const [key,row] of Object.entries(b.latest)){
    if(key.endsWith('_PREV'))continue
    if(!Array.isArray(row)||!/^\d{4}-\d{2}-\d{2}$/.test(row[0])||!Number.isFinite(row[1]))continue
@@ -27,10 +27,13 @@ function mergeMarket(a,b){
      if(Array.isArray(prev)&&/^\d{4}-\d{2}-\d{2}$/.test(prev[0])&&Number.isFinite(prev[1])&&prev[0]<row[0]){
        latest[key+'_PREV']=prev
      }else if(row[0]!==latest[key]?.[0])delete latest[key+'_PREV']
+     const samples=b.history?.[key]
+     if(Array.isArray(samples)&&samples.length)history[key]=samples
+     else if(row[0]!==latest[key]?.[0]||row[1]!==latest[key]?.[1])delete history[key]
      latest[key]=row
    }
  }
- return {latest,quarters:b.quarters.length>=a.quarters.length?b.quarters:a.quarters}
+ return {latest,history,quarters:b.quarters.length>=a.quarters.length?b.quarters:a.quarters}
 }
 let observed={latest:{},quarters:[]},marketError=false
 function showMarket(){
@@ -53,6 +56,7 @@ function showMarket(){
  }
 }
 async function fetchMarket(){
+ const before=JSON.stringify([observed.latest,observed.history,marketError])
  try{
    const next=mergeMarket(observed,await readPublic('market.json'))
    for(const [i,pair] of next.quarters.entries()){
@@ -74,4 +78,14 @@ async function fetchMarket(){
  }catch{marketError=true}
  showMarket()
  if(page===0)refreshFactorLabels()
+ if(page===0&&group===1&&typeof stRefresh==='function'&&before!==JSON.stringify([observed.latest,observed.history,marketError])){
+   stRefresh()
+   const modal=$('detail')
+   if(modal?.open&&modal.dataset?.factor){
+     const pos=modal.scrollTop,expanded=Array.from(modal.querySelectorAll('details'),d=>d.open)
+     show(+modal.dataset.factor,modal.dataset.asset===''?undefined:+modal.dataset.asset)
+     modal.querySelectorAll('details').forEach((d,i)=>d.open=!!expanded[i])
+     modal.scrollTop=pos
+   }
+ }
 }

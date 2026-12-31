@@ -11,12 +11,13 @@ const series=()=>asset===3?btc:qs
 const horizonWords=()=>asset===0?'90 ngày':asset===1?({1:'1 năm',2:'3 năm',4:'5 năm'})[len]:({1:'1 quý',2:'2 quý',4:'1 năm'})[len]
 const scenarioName=()=>asset===1?'lãi vay mua nhà '+realEstate[ev].toLowerCase():(asset===0?'NHNN ':'Fed ')+fedChoices[ev].toLowerCase()
 function syncRoute(){
- const hash=scriptPath[page]+(page===3?'/'+slugs[asset]+'/'+ev+'/'+len:'')
+ const hash=scriptPath[page]+(page===0&&group===1?'/toan-cau':page===3?'/'+slugs[asset]+'/'+ev+'/'+len:'')
  if(location.hash!=='#'+hash)try{history.replaceState(null,'','#'+hash)}catch{}
 }
 function start6(){
  const [route,a,e,h]=location.hash.slice(1).split('/')
  page=Math.max(0,scriptPath.indexOf(route))
+ if(page===0&&route==='ma-tran')group=a==='toan-cau'?1:0
  if(page===3){
  asset=slugs.includes(a)?slugs.indexOf(a):3
  ev=[0,2,3].includes(+e)||(+e===1&&hasSeries())?+e:asset<=1?2:0

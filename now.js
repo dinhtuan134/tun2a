@@ -135,9 +135,12 @@ $('main').innerHTML=[matrix,influence,pivots,scenario][page]()+`<footer class="f
  if(typeof renderMacNews==="function")renderMacNews()
  if(typeof refreshFeed==='function')refreshFeed()
 }
-function choose(i){group=i;render()}
+function choose(i){group=i;render();syncRoute()}
 function horizon(i){period=i;render()}
 function dir(i,j){
+ return group===1&&typeof stCheck==='function'&&steleOn&&stPlan[i]&&stInstrument[j]?stCheck(i,j).result:baseDir(i,j)
+}
+function baseDir(i,j){
 if(i===4&&j===6)return '?'
 if(period===0||period===3)return '?'
 if(period===1&&(j===1||[3,5,6,7,8,10].includes(i)))return '?'
@@ -155,14 +158,17 @@ return title('Ma trận tác động','Chọn một yếu tố để xem số li
 <div><small>Trung vị dự báo cuối 2027</small> <b>4,6%</b><p> · Thành viên FOMC</p><button onclick="show(0)">Xem nguồn và dải dự báo →</button></div></section>
 <button class="trycase" onclick="scenarioFor(3,0)"><span>${icon('fork',18)}Thử kịch bản</span> Nếu Fed tăng lãi, BTC sẽ ra sao? <b>→</b></button><div class="toolbar">${seg(['Việt Nam','Toàn cầu','Nhóm khác'],group,'choose')}<button class="jump mini" onclick="only=!only;render()">${only?'Hiện nhận định →':'Chỉ xem dữ kiện'}</button></div>
 ${only?'':`<div class="tablehint">${seg(clock,period,'horizon')}<div class="legend">${['up','dn','mix','na'].map((k,i)=>`<span><b class="s${k}">${icon(k,16)}</b>${['Hỗ trợ','Áp lực','Hai chiều','Chưa rõ'][i]}</span>`).join('')}</div></div><small style="margin-bottom:9px">${period===0?'Chưa đủ dữ liệu cho khung tuần. Không suy từ tin vừa công bố.':period===3?'Chưa đủ bằng chứng về độ bền của tác động trong một năm.':'Nhận định '+clock[period]+' · Chạm vào ô để xem lý do.'}</small>`}
+${group===1&&!only&&typeof stBar==='function'?stBar():''}
 <div class="sheet ${group?"world":""}" style="--n:${a.length};--w:${group?'14%':'22%'}"><div class="mr" style="${only?'display:block':''}"><div>Yếu tố (${rows.length}) · Hiện trạng</div>${only?'':a.map(j=>`<div class="assetName">${assetGlyph(j)}${names[j]}</div>`).join('')}</div>
-${rows.map(i=>{let r=factorData(i);return `<div class="mr" style="${only?'display:block':''}"><button class="fact" onclick="show(${i})">${factorGlyph(i)}<span class="label6" id="factor-${i}">${r[0]} <span class="measure"><span class="separator">· </span><strong>${r[1]}</strong></span><small>${r[2]}&nbsp;↗</small></span></button>${only?'':a.map(j=>{let [c,v,t]=sign[dir(i,j)];return `<button class="cell ${c}" aria-label="${r[0]} · ${long[j]} · ${t}" onclick="show(${i},${j})">${icon(c,24)}${group?'':`<small>${t}</small>`}</button>`}).join('')}</div>`}).join('')}</div>
+${rows.map(i=>{let r=factorData(i);return `<div class="mr" style="${only?'display:block':''}"><button class="fact" onclick="show(${i})">${factorGlyph(i)}<span class="label6" id="factor-${i}">${r[0]} <span class="measure"><span class="separator">· </span><strong>${r[1]}</strong></span><small>${r[2]}&nbsp;↗</small></span></button>${only?'':a.map(j=>{let [c,v,t]=sign[dir(i,j)];return `<button id="st-${i}-${j}" class="cell ${c}" aria-label="${r[0]} · ${long[j]} · ${t}" onclick="show(${i},${j})">${group===1&&typeof stIcon==='function'?stIcon(i,j,c):icon(c,24)}${group?'':`<small>${t}</small>`}</button>`}).join('')}</div>`}).join('')}</div>
 <p class="note">${group===2?'TP Mỹ là giá trái phiếu 10 năm. NDX là Nasdaq-100. ':group===0?'BĐS VN ở đây là giá nhà ở. Dữ liệu tín dụng toàn hệ thống chưa đủ để suy ra giá nhà. ':''}Mỗi dòng có kỳ đo riêng. Không cộng các mũi tên vì nhiều yếu tố có thể phản ánh cùng một nguyên nhân.</p>`}
 function show(i,j){
+if($('detail').dataset){$('detail').dataset.factor=i;$('detail').dataset.asset=j??''}
 let r=factorData(i),s=j==null?null:sign[dir(i,j)]
 $('detail').innerHTML=`<div class="between dhead"><b>${r[0]} · ${j==null?'Hồ sơ dữ kiện':long[j]}</b><button aria-label="Đóng" onclick="$('detail').close()">×</button></div><div class="inner"><div class="ey">NHẬN ĐỊNH · ${factorReview(i)}</div><h2>${r[1]}</h2><small>${r[2]}</small><p>${r[3]}</p>${ext(r[7],r[8])}
 ${i===0?`<div class="pad" style="margin:12px 0"><b>Dự báo công bố ngày 09/12</b><p>Trung vị mức lãi suất phù hợp cuối 2027 là 4,6%, cao hơn trung vị cuối 2026 là 4,1%. Dải dự báo cá nhân cho 2027 từ 3,6% đến 4,9%. Đây là dự báo điểm giữa khoảng mục tiêu, chưa phải lịch tăng lãi.</p>${ext(pdf,'FOMC · Bảng 1')}</div>`:''}
 ${s?`<h3 class="tag ${s[0]}">${s[1]} ${s[2]} · ${clock[period]}</h3><p><b>Kênh cần xét</b> · ${lanes[j]}.</p>${s[0]==='na'?'<p>Chưa có đủ cơ sở xác định chiều tác động ở kỳ hạn này.</p>':''}`:''}
+${group===1&&typeof stPanel==='function'&&typeof steleRefs!=='undefined'&&stPlan[i]&&(j==null||stInstrument[j])?stPanel(i,j):''}
 <h3>Diễn giải cần kiểm chứng</h3><p>${paths[i]?.[j]||r[4]}</p><h3>Điều gì có thể làm nhận định sai?</h3><p>${r[5]}</p>${i===0?'<button class="jump" onclick="go(2)">Xem chuỗi quyết định của Fed →</button>':''}${profile(i)}${j==null||[3,4,9,10,11].includes(i)?'':`<button class="trycase" onclick="scenarioFor(${j},${i===0?0:2})">Thử kịch bản với ${names[j]} →</button>`}</div>`
 if(!$('detail').open)$('detail').showModal();$('detail').scrollTop=0}
 
