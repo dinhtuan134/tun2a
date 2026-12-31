@@ -20,8 +20,15 @@ async function readPublic(file){
 function mergeMarket(a,b){
  const latest={...a.latest}
  for(const [key,row] of Object.entries(b.latest)){
+   if(key.endsWith('_PREV'))continue
    if(!Array.isArray(row)||!/^\d{4}-\d{2}-\d{2}$/.test(row[0])||!Number.isFinite(row[1]))continue
-   if(!latest[key]||row[0]>=latest[key][0])latest[key]=row
+   if(!latest[key]||row[0]>=latest[key][0]){
+     const prev=b.latest[key+'_PREV']
+     if(Array.isArray(prev)&&/^\d{4}-\d{2}-\d{2}$/.test(prev[0])&&Number.isFinite(prev[1])&&prev[0]<row[0]){
+       latest[key+'_PREV']=prev
+     }else if(row[0]!==latest[key]?.[0])delete latest[key+'_PREV']
+     latest[key]=row
+   }
  }
  return {latest,quarters:b.quarters.length>=a.quarters.length?b.quarters:a.quarters}
 }
@@ -66,4 +73,5 @@ async function fetchMarket(){
    }
  }catch{marketError=true}
  showMarket()
+ if(page===0)refreshFactorLabels()
 }

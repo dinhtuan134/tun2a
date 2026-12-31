@@ -1,6 +1,8 @@
 
 Object.assign(ico,{
  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ conflict:'M12 2 3 6v6q0 6 9 10 9-4 9-10V6zM12 7v5m0 4v.2',
+ jobs:'M3 7h18v13H3zM8 7V4h8v3M3 12q9 4 18 0M12 13v3',
  network:'M9 5a3 3 0 1 0 6 0 3 3 0 0 0-6 0M2 18a3 3 0 1 0 6 0 3 3 0 0 0-6 0M16 18a3 3 0 1 0 6 0 3 3 0 0 0-6 0M6 15l4-7m4 0 4 7M8 18h8',
  pivot:'M2 18l6-7 4 4L21 4m-7 0h7v7M3 6h3m-1.5-1.5v3',
  fork:'M4 20v-5q0-3 3-3h7q4 0 4-4V3m-4 4 4-4 4 4M10 12q8 0 8 5v4m-4-4 4 4 4-4',
@@ -24,5 +26,5 @@ Object.assign(ico,{
 })
 const glyph=(name,color,kind='assetIcon')=>`<span aria-hidden="true" class="${kind}" style="--glyph:${color}">${icon(name,kind==='assetIcon'?17:21)}</span>`
 const assetGlyph=j=>glyph(['pivot','home','gold','btc','bars','usd','oil','read','copper','chip'][j],['#6bf4b5','#80c3ff','#ffda67','#ffb74c','#bda1ff','#92edbe','#ffa076','#8ebbff','#ff9655','#76e5ff'][j])
-const factorGlyph=i=>glyph(['bank','inflation','eur','cny','oil','bank','credit','inflation','ship'][i],['#85baff','#ffae77','#8da1ff','#ff8077','#fec75a','#4ae8c6','#b596ff','#ffac65','#60bffd'][i],'factorIcon')
+const factorGlyph=i=>glyph(['bank','inflation','eur','cny','oil','bank','credit','inflation','ship','conflict','chip','jobs'][i],['#85baff','#ffae77','#8da1ff','#ff8077','#fec75a','#4ae8c6','#b596ff','#ffac65','#60bffd','#ff9288','#8fe6ff','#b9a1ff'][i],'factorIcon')
 

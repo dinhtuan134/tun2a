@@ -13,16 +13,116 @@ const R=[
 ['Fed · Mỹ','4,00–4,25%','09/12 · +25 điểm cơ bản','Hai lần tăng trong ba kỳ họp gần nhất. Khoảng mục tiêu tăng tổng cộng 0,50 điểm phần trăm so với tháng 7.','Lãi suất USD cao hơn tạo áp lực lên chi phí vốn. Với Việt Nam, cần kiểm tra tỷ giá và phản ứng của NHNN.','Tỷ giá ổn định hoặc lợi nhuận tăng đủ mạnh có thể bù lực cản. Lãi suất dài hạn có thể đi khác lãi suất điều hành.','--±--+±-±-',fed('1209'),'FOMC · 09/12/2026'],
 ['Lạm phát Mỹ','CPI +3,7%','T11 · CPI lõi +2,9%','So với cùng kỳ năm trước. Riêng tháng 11, CPI lõi tăng 0,2% so với tháng 10 sau điều chỉnh mùa vụ.','Áp lực giá có thể kéo dài thời gian duy trì chi phí vốn cao. Riêng vàng có cả lực mua phòng hộ và sức ép từ lợi suất thực.','CPI không phải thước đo duy nhất của Fed. Tách biến động năng lượng và theo dõi PCE lõi.','-?±--±±-±-','https://www.bls.gov/news.release/archives/cpi_12102026.htm','BLS · 10/12/2026'],
 ['ECB · Châu Âu','2,75%','23/12 · Lãi suất tiền gửi','ECB quyết định tăng cả ba lãi suất thêm 0,25 điểm phần trăm ngày 17/12, có hiệu lực ngày 23/12.','Điều kiện vay euro chặt hơn có thể làm giảm cầu nhập khẩu. Lợi thế lãi suất của USD so với euro thu hẹp nếu các yếu tố khác giữ nguyên.','Fed cũng tăng lãi. Phải xét thay đổi tương đối cùng kỳ và triển vọng tăng trưởng.','±?±±±-±±±±',src.ec,'ECB · 17/12/2026'],
-['Trung Quốc','LPR 1 năm 3%','21/12 · Trên 5 năm 3,5%','Cả hai lãi suất cho vay tham chiếu đều giữ nguyên so với tháng trước.','Chi phí tham chiếu chưa thay đổi. Cần xem lượng tín dụng thực cấp và sức mua nhà để đánh giá nhu cầu nguyên vật liệu.','Giữ nguyên lãi suất không đủ để kết luận sức cầu đã hồi phục hoặc suy yếu.','??????????',src.cn,'China Daily · 21/12/2026'],
-['Xung đột & dầu','−2,3 triệu thùng/ngày','T11 · So với tháng trước','Sản lượng dầu thế giới giảm còn 103,1 triệu thùng/ngày. IEA ghi nhận các vụ tấn công hạ tầng năng lượng ở Trung Đông và Nga gia tăng.','Nguồn cung giảm tạo lực đỡ cho dầu nếu cầu không đổi. Chi phí đầu vào của doanh nghiệp nhập khẩu năng lượng có thể tăng.','Giá dầu Biển Bắc bình quân tháng 11 vẫn giảm 30 USD/thùng. Cầu yếu và hàng tồn kho có thể lấn át tác động nguồn cung.','±?+±-±+±±-','https://www.iea.org/reports/oil-market-report-december-2026','IEA · 11/12/2026'],
+['Trung Quốc','Sản xuất tăng, đơn hàng yếu','PMI 49,5 · 6 kênh ảnh hưởng','Tháng 12/2026, sản xuất tăng nhưng đơn hàng mới giảm. Ngoại thương tăng nhanh trong khi đầu tư bất động sản còn yếu.','Đơn hàng, sức mua và tín dụng có thể đi khác hướng. Chọn từng tài sản để xem kênh nào đáng chú ý.','Nếu đơn hàng mới vượt 50 và doanh số nhà ở phục hồi, cần xem lại mức độ yếu của cầu nội địa.','±?±?±±±?±±','https://www.stats.gov.cn/sj/zxfbhjd/202612/t20261231_1966220.html','NBS · PMI ngày 31/12/2026'],
+['Dầu thô','Brent giao ngay','Giá và cân đối cung cầu','Giá Brent giao ngay do EIA công bố qua FRED. Theo IEA, sản lượng dầu toàn cầu tháng 11/2026 giảm gần 2,3 triệu thùng/ngày so với tháng trước.','Giá giảm có thể giúp doanh nghiệp tiêu thụ nhiên liệu tiết kiệm chi phí nhưng làm giảm doanh thu của nhà sản xuất dầu.','Nếu giá giảm do nhu cầu suy yếu, lợi ích từ nhiên liệu rẻ có thể không đủ bù doanh thu giảm.','±?±±±±?±±±','https://fred.stlouisfed.org/series/DCOILBRENTEU','EIA / FRED · Brent giao ngay'],
 ['NHNN','Giữ lãi suất điều hành','23/12 · Tổng kết năm 2026','NHNN báo cáo giữ nguyên các mức lãi suất điều hành trong năm. Cơ quan điều hành cũng yêu cầu giảm chi phí vốn vay cho sản xuất kinh doanh.','Việc giữ lãi suất điều hành không cho biết lãi suất vay thực trả của doanh nghiệp hay hộ gia đình.','Cần lãi suất hợp đồng mới, điều kiện giải ngân và thời gian ưu đãi.','±?????????',src.nh,'NHNN · 23/12/2026'],
 ['Tín dụng VN','+15,5%','21/12 · So với cuối 2025','Dư nợ nền kinh tế khoảng 21,49 triệu tỷ đồng, theo thông tin họp báo của NHNN.','Dư nợ tăng có thể hỗ trợ doanh thu tín dụng. Chưa có phân bổ riêng cho vay mua nhà trong số liệu này.','Cần so sánh huy động, nợ xấu và biên lãi. Tăng dư nợ toàn hệ thống không đồng nghĩa tiền vào bất động sản.','+?????????',src.bank,'Báo Chính phủ · 23/12/2026'],
 ['Lạm phát VN','CPI +4,44%','11 tháng · Bình quân so với cùng kỳ','CPI bình quân 11 tháng tăng 4,44% so với cùng kỳ 2025. Đây là mức tăng cao nhất cùng kỳ giai đoạn 2021–2026.','Áp lực giá làm thu hẹp dư địa hạ lãi, có thể bất lợi cho chi phí vay vốn.','Cần xem giá nhà so với thu nhập, lãi vay thực trả và CPI các tháng mới nhất.','--????????',src.nso,'Cục Thống kê · 11 tháng 2026'],
-['Xuất khẩu VN','+31,0%','11 tháng · So với cùng kỳ','Kim ngạch xuất khẩu hàng hóa 11 tháng đầu năm 2026 tăng 31% so với cùng kỳ.','Doanh nghiệp xuất khẩu có khả năng tăng doanh thu. Mức lan tỏa phụ thuộc vào tỷ trọng đầu vào nhập khẩu và khu vực FDI.','Để đánh giá nhà ở phải kiểm tra thêm việc làm, thu nhập và giao dịch theo địa bàn.','+?????????',src.nso,'Cục Thống kê · 11 tháng 2026']]
+['Xuất khẩu VN','+31,0%','11 tháng · So với cùng kỳ','Kim ngạch xuất khẩu hàng hóa 11 tháng đầu năm 2026 tăng 31% so với cùng kỳ.','Doanh nghiệp xuất khẩu có khả năng tăng doanh thu. Mức lan tỏa phụ thuộc vào tỷ trọng đầu vào nhập khẩu và khu vực FDI.','Để đánh giá nhà ở phải kiểm tra thêm việc làm, thu nhập và giao dịch theo địa bàn.','+?????????',src.nso,'Cục Thống kê · 11 tháng 2026'],
+['Xung đột địa chính trị','Rủi ro vận tải','Ảnh hưởng lên dầu có dấu hiệu dịu','IEA ghi nhận các cuộc tấn công vào tàu chở dầu và hạ tầng năng lượng gia tăng, nhưng giá dầu Biển Bắc bình quân tháng 11/2026 vẫn giảm 30 USD/thùng so với tháng 10.','Tin xung đột có thể làm tăng nhu cầu trú ẩn ngay. Giá dầu còn phụ thuộc lượng hàng giao thực tế, đường vận chuyển thay thế và tồn kho.','Đánh giá lại nếu lượng dầu vận chuyển sụt kéo dài, phí bảo hiểm tàu tăng và tồn kho giảm cùng lúc.','±?+±-±?±±-','https://www.iea.org/reports/oil-market-report-december-2026','IEA · Báo cáo ngày 11/12/2026'],
+['Công nghệ AI','Đầu tư và ứng dụng','Chip · điện toán · năng suất','Doanh thu trung tâm dữ liệu của NVIDIA tăng 110% so với cùng kỳ trong quý kết thúc ngày 25/10/2026. Chỉ tiêu này bao gồm nhiều hoạt động ngoài AI.','Có hai câu hỏi riêng. Nhà cung cấp bán thêm được bao nhiêu? Doanh nghiệp sử dụng AI tiết kiệm được bao nhiêu sau chi phí triển khai?','Nếu chi phí điện, khấu hao và vốn tăng nhanh hơn doanh thu hoặc năng suất, lợi nhuận có thể giảm dù số người dùng tăng.','±???±???+±','https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027','NVIDIA · Quý III tài khóa 2027'],
+['Thất nghiệp Mỹ','Đang tải','U-3 · Theo tháng','U-3 là tỷ lệ người thất nghiệp trong lực lượng lao động Mỹ, đã điều chỉnh mùa vụ. So sánh các tháng theo điểm phần trăm.','Thất nghiệp tăng có thể làm tăng kỳ vọng hạ lãi suất, đồng thời báo hiệu sức mua và lợi nhuận yếu đi.','Tỷ lệ có thể giảm khi người tìm việc rời lực lượng lao động. Đối chiếu tỷ lệ tham gia, bảng lương và tăng trưởng tiền lương.','±?±±±±±±±±','https://fred.stlouisfed.org/series/UNRATE','BLS / FRED · Tỷ lệ U-3']]
+
 const paths=[
 ['Lợi suất USD cao hơn khiến nắm giữ tài sản VND kém hấp dẫn hơn khi rủi ro tỷ giá tăng. Cần kiểm tra bán ròng của khối ngoại.', 'Tác động gián tiếp qua USD/VND. Chỉ khi ngân hàng tăng lãi vay mua nhà hoặc siết cấp tín dụng, sức mua mới chịu áp lực rõ.', 'Lãi suất thực tăng làm tăng chi phí cơ hội giữ vàng, trong khi nhu cầu trú ẩn có thể đi ngược lại.', 'Chi phí tài trợ USD cao hơn có thể làm giảm nhu cầu dùng đòn bẩy.', 'Tỷ lệ chiết khấu tăng làm giảm giá trị hiện tại của dòng tiền tương lai nếu lợi nhuận không đổi.', 'Lợi thế lãi suất có thể hỗ trợ USD nếu ngân hàng trung ương khác không tăng tương ứng.', 'USD mạnh gây sức ép lên sức mua, trong khi nhu cầu năng lượng và nguồn cung có thể lấn át.', 'Giá trái phiếu giảm khi lợi suất dài hạn tăng. Fed chỉ quyết định lãi suất ngắn hạn.', 'Vốn lưu động đắt hơn có thể giảm nhu cầu dự trữ, nhưng đơn hàng sản xuất mới có thể bù đắp.', 'Chi phí chiết khấu cao hơn ảnh hưởng tới nhóm doanh nghiệp có dòng tiền kỳ vọng ở tương lai xa.'],
-[],[],[],['Nhà sản xuất dầu và bên tiêu thụ nhiên liệu chịu tác động ngược chiều.', '', 'Bất ổn có thể kích thích nhu cầu trú ẩn. Cần đối chiếu lợi suất thực và dòng tiền vào quỹ vàng.']
+[],[]]
+paths[3]=[
+ 'Đơn hàng từ Trung Quốc có thể hỗ trợ nhà xuất khẩu Việt Nam. Hàng Trung Quốc cạnh tranh về giá lại gây áp lực lên doanh nghiệp bán nội địa.', '',
+ 'Người mua vàng tại Trung Quốc chịu tác động của giá bằng nhân dân tệ. Nhu cầu trú ẩn và sức mua trang sức có thể đi ngược nhau.',
+ 'Chưa có bằng chứng từ PMI cho thấy dòng vốn chuyển sang BTC. Cần đối chiếu thanh khoản USD và dòng tiền thực tế.',
+ 'Doanh nghiệp Mỹ bán hàng tại Trung Quốc phụ thuộc sức mua nội địa. Nhóm nhập linh kiện còn chịu ảnh hưởng của chi phí và chính sách thương mại.',
+ 'Tỷ giá USD/CNY phản ánh áp lực giữa hai đồng tiền. Nhân dân tệ không nằm trong rổ DXY nên phải kiểm tra thêm EUR và JPY.',
+ 'Xuất khẩu tăng có thể nâng nhu cầu vận tải, trong khi xây dựng yếu có thể giảm lượng nhiên liệu sử dụng.', '',
+ 'Bất động sản yếu gây áp lực lên nhu cầu đồng nhưng đầu tư lưới điện và thiết bị có thể bù lại.',
+ 'Đơn hàng công nghệ và hạn chế xuất khẩu chip tác động khác nhau đến từng nhà cung cấp.']
+paths[4]=[
+ 'Giá nhiên liệu thấp có thể giúp doanh nghiệp vận tải nhưng gây áp lực lên nhóm khai thác.', '',
+ 'Dầu rẻ có thể làm giảm nhu cầu phòng hộ lạm phát. Nếu lợi suất thực giảm theo, vàng lại có thể được hỗ trợ.',
+ 'Giá năng lượng tác động đến chi phí khai thác và kỳ vọng lãi suất. Cần kiểm tra thanh khoản USD trước khi xác định hướng BTC.',
+ 'Giá dầu thấp có thể cải thiện biên lợi nhuận của hãng vận tải và giảm lợi nhuận nhóm năng lượng.',
+ 'Dầu rẻ có thể hạ kỳ vọng lãi suất Mỹ. Nếu nguyên nhân là cầu thế giới giảm, nhu cầu nắm giữ USD lại có thể tăng.',
+ 'Brent là giá tham chiếu của chính dòng này. Để tránh tự giải thích giá bằng giá, ô này không chấm hướng. Hãy xem thay đổi sản lượng, tồn kho và tiêu thụ.',
+ 'Chi phí nhiên liệu giảm có thể hạ lợi suất danh nghĩa, nhưng cần đối chiếu kỳ vọng lạm phát dài hạn.',
+ 'Nhiên liệu rẻ giảm chi phí khai thác đồng, đồng thời có thể báo hiệu nhu cầu công nghiệp yếu.',
+ 'Lạm phát thấp có thể giảm áp lực định giá công nghệ. Suy giảm nhu cầu lại ảnh hưởng đến doanh thu.']
+paths[9]=['Gián đoạn vận tải có thể làm tăng cước tàu và kéo dài thời gian giao hàng.', '',
+ 'Bất ổn có thể hỗ trợ vàng qua nhu cầu trú ẩn. USD mạnh và lợi suất thực cao có thể hạn chế tác động.',
+ 'Khi nhà đầu tư giảm đòn bẩy, BTC có thể chịu áp lực. Cần kiểm tra dòng tiền trước khi coi BTC là tài sản trú ẩn.',
+ 'Chi phí bảo hiểm và vận tải tăng có thể làm giảm biên lợi nhuận của doanh nghiệp phụ thuộc chuỗi cung ứng.',
+ 'Nhu cầu trú ẩn có thể hướng đến USD hoặc các đồng tiền khác. Cần so sánh với EUR và JPY.',
+ 'Chưa rõ hướng giá. Tác động có thể nhẹ khi hàng vẫn đến nơi. Theo dõi lượng dầu qua Hormuz, tuyến thay thế, tồn kho và phí bảo hiểm.',
+ 'Nhu cầu an toàn có thể hỗ trợ trái phiếu, nhưng lạm phát do đứt nguồn cung lại gây sức ép lên giá.',
+ 'Vận chuyển khó khăn có thể làm khan hàng trong khi sản xuất chậm lại làm giảm nhu cầu.',
+ 'Rủi ro đứt chuỗi cung ứng và hạn chế thương mại có thể gây áp lực lên các nhà sản xuất phần cứng.']
+paths[10]=[,, 'AI có thể nâng năng suất hoặc làm tăng nhu cầu vốn. Chưa thể xác định tác động ròng lên lợi suất thực và vàng.',
+ 'Trung tâm dữ liệu và máy đào có thể cạnh tranh nguồn điện. Điều này chưa xác định được chiều giá BTC.',
+ 'Nhóm bán chip và dịch vụ đám mây có thể tăng doanh thu. Nhóm mua hạ tầng phải bù chi phí vốn, điện và khấu hao bằng năng suất hoặc doanh thu mới.',
+ 'Đầu tư vào doanh nghiệp Mỹ có thể thu hút vốn, nhưng còn phụ thuộc mức sinh lời và tỷ giá phòng hộ. Chưa đủ căn cứ xác định hướng DXY.']
+paths[11]=[,, 'Nếu thất nghiệp tăng và lợi suất thực giảm, vàng có thể được hỗ trợ. USD tăng mạnh có thể bù tác động này.',
+ 'Kỳ vọng nới lỏng có thể hỗ trợ thanh khoản cho BTC, nhưng suy thoái có thể khiến nhà đầu tư giảm rủi ro.',
+ 'Thị trường lao động vững có lợi cho sức mua. Lãi suất duy trì cao lại có thể gây áp lực lên định giá cổ phiếu.',
+ 'Thị trường lao động yếu có thể làm giảm lợi thế lãi suất USD. Khi rủi ro suy thoái tăng, nhu cầu trú ẩn có thể đi ngược lại.']
+
+const matrixGroups=[
+ {assets:[0,1],rows:[0,5,6,7,8,1,2,3,9,4]},
+ {assets:[2,3,4,5],rows:[0,1,11,2,3,9,4,10]},
+ {assets:[6,7,8,9],rows:[0,1,2,3,9,4]}
 ]
+const factorReview=i=>[3,4,9,10,11].includes(i)?'31/12/2026':'29/12/2026'
+function seriesPoint(key){
+ const row=typeof observed==='undefined'?null:observed.latest[key]
+ if(!Array.isArray(row)||!/^\d{4}-\d{2}-\d{2}$/.test(row[0])||!Number.isFinite(row[1]))return null
+ return row
+}
+function factorData(i){
+ const r=R[i].slice()
+ const key=i===4?'DCOILBRENTEU':i===11?'UNRATE':null
+ if(!key)return r
+ const cur=seriesPoint(key),prev=seriesPoint(key+'_PREV')
+ if(!cur){r[1]='Chưa có số liệu';r[2]='Xem nguồn gốc';return r}
+ const [date,value]=cur
+ const valid=prev&&prev[0]<date&&(i!==11||Date.parse(date)-Date.parse(prev[0])<=31*864e5)
+ const delta=valid?value-prev[1]:0
+ const change=(delta>0?'+':'')+num(delta,i===4?2:1)
+ const month=d=>d.slice(5,7)+'/'+d.slice(0,4)
+ const late=Date.now()-Date.parse(date)>(i===4?10:65)*864e5
+ r[1]=i===4?'Brent '+num(value)+' USD/thùng':num(value,1)+'%'
+ r[2]=i===4?viDate(date)+(valid?' · '+change+' USD':''):'T'+month(date)+(valid?' · '+change+' điểm %':'')
+ if(late)r[2]+=' · Dữ liệu cũ'
+ if(valid)r[3]+=' '+(i===4?'Kỳ trước có dữ liệu ngày '+viDate(prev[0])+' ở mức '+num(prev[1])+' USD/thùng.':'Tháng '+month(prev[0])+' ở mức '+num(prev[1],1)+'%.')
+ return r
+}
+function profile(i){
+ const line=(name,value,desc,url,label)=>`<section class="factorLine"><b>${name}</b><strong>${value}</strong><p>${desc}</p>${url?ext(url,label):''}</section>`
+ if(i===3){
+   const fx=seriesPoint('DEXCHUS')
+   const report='https://www.stats.gov.cn/sj/xwfbh/fbhwd/202612/t20261215_1966084.html'
+   return '<h3>Sáu kênh ảnh hưởng</h3>'+
+   line('Sản xuất','PMI 49,5 · T12/2026','Chỉ số sản xuất đạt 51,2 nhưng đơn hàng mới chỉ đạt 49,3. Mốc 50 phân cách tăng và giảm so với tháng trước.',R[3][7],'NBS · Khảo sát nhà máy')+
+   line('Tiêu dùng','Bán lẻ +1,0%','11 tháng đầu năm 2026 so với cùng kỳ. Sức mua nội địa ảnh hưởng đến doanh nghiệp bán hàng tại Trung Quốc.','https://www.stats.gov.cn/sj/zxfbhjd/202612/t20261215_1966080.html','NBS · Bán lẻ')+
+   line('Bất động sản','Đầu tư −22,1%','Đầu tư phát triển bất động sản trong 11 tháng đầu năm 2026 so với cùng kỳ. Xây dựng chậm có thể làm giảm nhu cầu kim loại.','https://www.stats.gov.cn/sj/zxfbhjd/202612/t20261215_1966081.html','NBS · Đầu tư nhà đất')+
+   line('Ngoại thương','Xuất +23,4% · Nhập +34,3%','Giá trị hàng hóa tính bằng CNY tháng 11/2026 so với cùng kỳ. Giá trị tăng có thể do giá hàng hóa hoặc khối lượng thay đổi.',report,'NBS · Thương mại')+
+   line('Tỷ giá',fx?'USD/CNY '+num(fx[1],4)+' · '+viDate(fx[0]):'Chưa có số liệu','Số nhân dân tệ đổi một USD. Tỷ giá tăng làm hàng nhập khẩu định giá bằng USD đắt hơn đối với người mua Trung Quốc.','https://fred.stlouisfed.org/series/DEXCHUS','Fed · Tỷ giá')+
+   line('Lãi suất cho vay','1 năm 3,0% · Trên 5 năm 3,5%','LPR là lãi suất cho vay tham chiếu. Để đánh giá tác động lên nhà ở, cần đối chiếu tín dụng thực cấp và lượng nhà bán được.','https://dfjrjgj.hlj.gov.cn/hljjrjd/c113136/202612/c00_32006587.shtml','PBoC · 21/12/2026')
+ }
+ if(i===10)return '<h3>Từ đầu tư đến hiệu quả sử dụng</h3>'+
+   line('Hạ tầng','Doanh thu Azure +48%','Quý kết thúc 30/09/2026 so với cùng kỳ. Azure gồm cả dịch vụ ngoài AI.','https://www.microsoft.com/en-us/Investor/earnings/FY-2027-Q1/press-release-webcast','Microsoft · Báo cáo quý')+
+   line('Ứng dụng','Hơn 30 triệu giấy phép trả phí','Microsoft 365 Copilot theo công bố 30/07/2026. Cần theo dõi mức sử dụng thực tế, gia hạn và chi phí trên mỗi tác vụ.','https://www.microsoft.com/en-us/copilot/blog/2026/07/30/the-next-measure-of-ai-momentum-is-work-transformed/','Microsoft · Copilot')+
+   line('Năng suất','Cần thêm bằng chứng','So sánh sản lượng trên mỗi giờ làm việc, tỷ lệ lỗi và biên lợi nhuận trước và sau triển khai. Không suy rộng từ một doanh nghiệp.')
+ if(i===4)return line('Cung và cầu','Kiểm tra tồn kho và lượng tiêu thụ','Đối chiếu sản lượng, công suất lọc dầu và tồn kho. Rủi ro gián đoạn vận tải được theo dõi ở dòng Xung đột địa chính trị.',R[9][7],'IEA · Tháng 12/2026')
+ if(i===9)return line('Kênh truyền sang dầu','Chưa xác nhận tác động mạnh','Mức giảm giá trong một tháng chưa đủ để kết luận mối liên hệ đã thay đổi lâu dài. Nếu dòng hàng vẫn ổn định, phản ứng giá có thể chỉ diễn ra ngắn hạn.',R[4][7],'Đối chiếu giá Brent')
+ if(i===11)return ext('https://www.bls.gov/news.release/empsit.nr0.htm','BLS · Báo cáo việc làm gần nhất')
+ return ''
+}
+function refreshFactorLabels(){
+ for(const i of [4,11]){
+   const node=$('factor-'+i)
+   if(!node)continue
+   const r=factorData(i)
+   node.querySelector('strong').textContent=r[1]
+   node.querySelector('small').textContent=r[2]+' ↗'
+ }
+}
 let page=0,group=0,period=2,ev=0,len=1,only=false
 const sign={'+':['up','↑','Hỗ trợ'],'-':['dn','↓','Áp lực'],'±':['mix','↕','Hai chiều'],'?':['na','?','Chưa rõ']}
 const seg=(items,n,fun)=>`<div class="seg">${items.map((a,i)=>`<button class="${i==n?'sel':''}" aria-pressed="${i==n}" onclick="${fun}(${i})">${a}</button>`).join('')}</div>`
@@ -30,7 +130,7 @@ const title=(t,p)=>`<div class="title"><div><h1>${t}</h1><p>${p}</p></div></div>
 function go(i){if($('detail').open)$('detail').close();page=i;render();syncRoute();window.scrollTo(0,0)}
 function render(){
 $('nav').innerHTML=ns.map((n,i)=>`<button class="${page==i?'on':''}" onclick="go(${i})">${icon(pics[i])}${n}</button>`).join('')
-$('main').innerHTML=[matrix,influence,pivots,scenario][page]()+`<footer class="foot"><span>Ma trận chốt 29/12/2026 · Tin mới được hiển thị riêng</span><a href="legacy/index.html">V4 · Giả lập và ghi chú cũ ↗</a></footer>`
+$('main').innerHTML=[matrix,influence,pivots,scenario][page]()+`<footer class="foot"><span>Nhận định theo ngày ghi trong từng hồ sơ · Tin mới hiển thị riêng</span><a href="legacy/index.html">V4 · Giả lập và ghi chú cũ ↗</a></footer>`
  if(typeof showMarket==='function')showMarket()
  if(typeof renderMacNews==="function")renderMacNews()
  if(typeof refreshFeed==='function')refreshFeed()
@@ -38,12 +138,13 @@ $('main').innerHTML=[matrix,influence,pivots,scenario][page]()+`<footer class="f
 function choose(i){group=i;render()}
 function horizon(i){period=i;render()}
 function dir(i,j){
+if(i===4&&j===6)return '?'
 if(period===0||period===3)return '?'
-if(period===1&&(j===1||[3,5,6,7,8].includes(i)))return '?'
+if(period===1&&(j===1||[3,5,6,7,8,10].includes(i)))return '?'
 return R[i][6][j]}
 function matrix(){
-let a=[[0,1],[2,3,4,5],[6,7,8,9]][group],rows=group?[0,1,2,3,4]:[0,5,6,7,8,1,2,3,4]
-return title('Ma trận tác động','Số liệu thị trường cập nhật riêng. Nhận định được duyệt đến 29/12/2026.')+`
+const {assets:a,rows}=matrixGroups[group]
+return title('Ma trận tác động','Chọn một yếu tố để xem số liệu và nguồn. Chọn ô giao với tài sản để xem lý do.')+`
 <div id="marketStrip" class="observations"></div>
 <details class="newsShelf macShelf" id="macNews"><summary><span class="macName">Telegram · Mac</span><span class="macBrief">Đang kiểm tra…</span></summary>
 <div class="macTools"><div class="macTimes"></div><button type="button" class="macReload">Tải lại</button></div>
@@ -54,15 +155,15 @@ return title('Ma trận tác động','Số liệu thị trường cập nhật 
 <div><small>Trung vị dự báo cuối 2027</small> <b>4,6%</b><p> · Thành viên FOMC</p><button onclick="show(0)">Xem nguồn và dải dự báo →</button></div></section>
 <button class="trycase" onclick="scenarioFor(3,0)"><span>${icon('fork',18)}Thử kịch bản</span> Nếu Fed tăng lãi, BTC sẽ ra sao? <b>→</b></button><div class="toolbar">${seg(['Việt Nam','Toàn cầu','Nhóm khác'],group,'choose')}<button class="jump mini" onclick="only=!only;render()">${only?'Hiện nhận định →':'Chỉ xem dữ kiện'}</button></div>
 ${only?'':`<div class="tablehint">${seg(clock,period,'horizon')}<div class="legend">${['up','dn','mix','na'].map((k,i)=>`<span><b class="s${k}">${icon(k,16)}</b>${['Hỗ trợ','Áp lực','Hai chiều','Chưa rõ'][i]}</span>`).join('')}</div></div><small style="margin-bottom:9px">${period===0?'Chưa đủ dữ liệu cho khung tuần. Không suy từ tin vừa công bố.':period===3?'Chưa đủ bằng chứng về độ bền của tác động trong một năm.':'Nhận định '+clock[period]+' · Chạm vào ô để xem lý do.'}</small>`}
-<div class="sheet ${group?"world":""}" style="--n:${a.length};--w:${group?'14%':'22%'}"><div class="mr" style="${only?'display:block':''}"><div>Yếu tố · Hiện trạng</div>${only?'':a.map(j=>`<div class="assetName">${assetGlyph(j)}${names[j]}</div>`).join('')}</div>
-${rows.map(i=>{let r=R[i];return `<div class="mr" style="${only?'display:block':''}"><button class="fact" onclick="show(${i})">${factorGlyph(i)}<span class="label6">${r[0]} <span class="measure"><span class="separator">· </span>${r[1]}</span><small>${r[2]}&nbsp;↗</small></span></button>${only?'':a.map(j=>{let [c,v,t]=sign[dir(i,j)];return `<button class="cell ${c}" aria-label="${r[0]} · ${long[j]} · ${t}" onclick="show(${i},${j})">${icon(c,24)}${group?'':`<small>${t}</small>`}</button>`}).join('')}</div>`}).join('')}</div>
+<div class="sheet ${group?"world":""}" style="--n:${a.length};--w:${group?'14%':'22%'}"><div class="mr" style="${only?'display:block':''}"><div>Yếu tố (${rows.length}) · Hiện trạng</div>${only?'':a.map(j=>`<div class="assetName">${assetGlyph(j)}${names[j]}</div>`).join('')}</div>
+${rows.map(i=>{let r=factorData(i);return `<div class="mr" style="${only?'display:block':''}"><button class="fact" onclick="show(${i})">${factorGlyph(i)}<span class="label6" id="factor-${i}">${r[0]} <span class="measure"><span class="separator">· </span><strong>${r[1]}</strong></span><small>${r[2]}&nbsp;↗</small></span></button>${only?'':a.map(j=>{let [c,v,t]=sign[dir(i,j)];return `<button class="cell ${c}" aria-label="${r[0]} · ${long[j]} · ${t}" onclick="show(${i},${j})">${icon(c,24)}${group?'':`<small>${t}</small>`}</button>`}).join('')}</div>`}).join('')}</div>
 <p class="note">${group===2?'TP Mỹ là giá trái phiếu 10 năm. NDX là Nasdaq-100. ':group===0?'BĐS VN ở đây là giá nhà ở. Dữ liệu tín dụng toàn hệ thống chưa đủ để suy ra giá nhà. ':''}Mỗi dòng có kỳ đo riêng. Không cộng các mũi tên vì nhiều yếu tố có thể phản ánh cùng một nguyên nhân.</p>`}
 function show(i,j){
-let r=R[i],s=j==null?null:sign[dir(i,j)]
-$('detail').innerHTML=`<div class="between dhead"><b>${r[0]} · ${j==null?'Hồ sơ dữ kiện':long[j]}</b><button aria-label="Đóng" onclick="$('detail').close()">×</button></div><div class="inner"><div class="ey">ĐÃ GHI NHẬN · 2026</div><h2>${r[1]}</h2><p>${r[3]}</p>${ext(r[7],r[8])}
+let r=factorData(i),s=j==null?null:sign[dir(i,j)]
+$('detail').innerHTML=`<div class="between dhead"><b>${r[0]} · ${j==null?'Hồ sơ dữ kiện':long[j]}</b><button aria-label="Đóng" onclick="$('detail').close()">×</button></div><div class="inner"><div class="ey">NHẬN ĐỊNH · ${factorReview(i)}</div><h2>${r[1]}</h2><small>${r[2]}</small><p>${r[3]}</p>${ext(r[7],r[8])}
 ${i===0?`<div class="pad" style="margin:12px 0"><b>Dự báo công bố ngày 09/12</b><p>Trung vị mức lãi suất phù hợp cuối 2027 là 4,6%, cao hơn trung vị cuối 2026 là 4,1%. Dải dự báo cá nhân cho 2027 từ 3,6% đến 4,9%. Đây là dự báo điểm giữa khoảng mục tiêu, chưa phải lịch tăng lãi.</p>${ext(pdf,'FOMC · Bảng 1')}</div>`:''}
 ${s?`<h3 class="tag ${s[0]}">${s[1]} ${s[2]} · ${clock[period]}</h3><p><b>Kênh cần xét</b> · ${lanes[j]}.</p>${s[0]==='na'?'<p>Chưa có đủ cơ sở xác định chiều tác động ở kỳ hạn này.</p>':''}`:''}
-<h3>Diễn giải cần kiểm chứng</h3><p>${paths[i]?.[j]||r[4]}</p><h3>Điều gì có thể làm nhận định sai?</h3><p>${r[5]}</p>${i===0?'<button class="jump" onclick="go(2)">Xem chuỗi quyết định của Fed →</button>':''}${j==null?'':`<button class="trycase" onclick="scenarioFor(${j},${i===0?0:2})">Thử kịch bản với ${names[j]} →</button>`}</div>`
+<h3>Diễn giải cần kiểm chứng</h3><p>${paths[i]?.[j]||r[4]}</p><h3>Điều gì có thể làm nhận định sai?</h3><p>${r[5]}</p>${i===0?'<button class="jump" onclick="go(2)">Xem chuỗi quyết định của Fed →</button>':''}${profile(i)}${j==null||[3,4,9,10,11].includes(i)?'':`<button class="trycase" onclick="scenarioFor(${j},${i===0?0:2})">Thử kịch bản với ${names[j]} →</button>`}</div>`
 if(!$('detail').open)$('detail').showModal();$('detail').scrollTop=0}
 
 

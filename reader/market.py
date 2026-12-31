@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 VN = 'https://api-finfo.vndirect.com.vn/v4/vnmarket_prices?sort=date:desc&q=code:VNINDEX&size=2'
-KEYS = ['CBBTCUSD','SP500','DFEDTARL','DFEDTARU','VNINDEX']
+KEYS = ['CBBTCUSD','SP500','DFEDTARL','DFEDTARU','VNINDEX','UNRATE','DEXCHUS','DCOILBRENTEU']
 
 def download(key):
     try:
@@ -35,6 +35,12 @@ def build(data,old):
         if not values: continue
         d=max(values)
         if d.isoformat()>=latest.get(key,[''])[0]:
+            if key in ('UNRATE','DEXCHUS','DCOILBRENTEU'):
+                if not values[d]>0 or (key=='UNRATE' and values[d]>100):continue
+                prev=max((day for day in values if day<d),default=None)
+                latest.pop(key+'_PREV',None)
+                if prev and (key!='UNRATE' or (d-prev).days<=31):
+                    latest[key+'_PREV']=[prev.isoformat(),values[prev]]
             latest[key]=[d.isoformat(),values[d]]
     quarters=[]
     upper=data['DFEDTARU']
