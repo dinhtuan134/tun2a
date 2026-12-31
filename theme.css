@@ -131,3 +131,9 @@ select,.picks button,.picks select,.fixed90{color:#d3dce8;border-color:#313742;b
 @media(max-width:540px){.stBox{padding:12px 10px;margin:14px -6px}.stBar .seg button{font-size:12px;padding:9px}.stScroll td,.stScroll th{padding:7px 3px}}
 .world .cell.na{position:relative}.stOld{position:absolute;right:6px;top:3px;color:#a6adbc;font-size:14px;line-height:1}
 @media(max-width:520px){.stOld{right:2px;top:2px;font-size:12px}}
+.stDates{margin:12px 0;border-top:1px solid var(--edge);border-bottom:1px solid var(--edge);padding:10px 2px;font-size:14px}
+.stDates summary{color:var(--aqua);font-weight:600;cursor:pointer}
+.stDates p,.stEvidence p{line-height:1.55;margin:9px 0}.stDates small{color:var(--muted)}
+.stDates details{padding:12px 0 4px}.stDates .ext{margin:0}
+.stEvidence{padding:2px 0 8px;border-block:1px solid #33473f;margin:12px 0}
+.stEvidence b{color:var(--aqua)}

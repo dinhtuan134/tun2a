@@ -68,7 +68,7 @@ const matrixGroups=[
  {assets:[2,3,4,5],rows:[0,1,11,2,3,9,4,10]},
  {assets:[6,7,8,9],rows:[0,1,2,3,9,4]}
 ]
-const factorReview=i=>[3,4,9,10,11].includes(i)?'31/12/2026':'29/12/2026'
+const factorReview=i=>matrixGroups[1].rows.includes(i)?'31/12/2026':'29/12/2026'
 function seriesPoint(key){
  const row=typeof observed==='undefined'?null:observed.latest[key]
  if(!Array.isArray(row)||!/^\d{4}-\d{2}-\d{2}$/.test(row[0])||!Number.isFinite(row[1]))return null
@@ -165,7 +165,7 @@ ${rows.map(i=>{let r=factorData(i);return `<div class="mr" style="${only?'displa
 function show(i,j){
 if($('detail').dataset){$('detail').dataset.factor=i;$('detail').dataset.asset=j??''}
 let r=factorData(i),s=j==null?null:sign[dir(i,j)]
-$('detail').innerHTML=`<div class="between dhead"><b>${r[0]} · ${j==null?'Hồ sơ dữ kiện':long[j]}</b><button aria-label="Đóng" onclick="$('detail').close()">×</button></div><div class="inner"><div class="ey">NHẬN ĐỊNH · ${factorReview(i)}</div><h2>${r[1]}</h2><small>${r[2]}</small><p>${r[3]}</p>${ext(r[7],r[8])}
+$('detail').innerHTML=`<div class="between dhead"><b>${r[0]} · ${j==null?'Hồ sơ dữ kiện':long[j]}</b><button aria-label="Đóng" onclick="$('detail').close()">×</button></div><div class="inner"><div class="ey">RÀ SOÁT · ${factorReview(i)}</div><h2>${r[1]}</h2><small>${r[2]}</small><p>${r[3]}</p>${ext(r[7],r[8])}
 ${i===0?`<div class="pad" style="margin:12px 0"><b>Dự báo công bố ngày 09/12</b><p>Trung vị mức lãi suất phù hợp cuối 2027 là 4,6%, cao hơn trung vị cuối 2026 là 4,1%. Dải dự báo cá nhân cho 2027 từ 3,6% đến 4,9%. Đây là dự báo điểm giữa khoảng mục tiêu, chưa phải lịch tăng lãi.</p>${ext(pdf,'FOMC · Bảng 1')}</div>`:''}
 ${s?`<h3 class="tag ${s[0]}">${s[1]} ${s[2]} · ${clock[period]}</h3><p><b>Kênh cần xét</b> · ${lanes[j]}.</p>${s[0]==='na'?'<p>Chưa có đủ cơ sở xác định chiều tác động ở kỳ hạn này.</p>':''}`:''}
 ${group===1&&typeof stPanel==='function'&&typeof steleRefs!=='undefined'&&stPlan[i]&&(j==null||stInstrument[j])?stPanel(i,j):''}

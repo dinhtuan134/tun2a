@@ -28,7 +28,12 @@ function mergeMarket(a,b){
        latest[key+'_PREV']=prev
      }else if(row[0]!==latest[key]?.[0])delete latest[key+'_PREV']
      const samples=b.history?.[key]
-     if(Array.isArray(samples)&&samples.length)history[key]=samples
+     if(Array.isArray(samples)&&samples.length){
+       // During deployment the scheduled feed may still contain only the previous 16 rows.
+       const existing=history[key]
+       const sameEnd=latest[key]?.[0]===row[0]&&latest[key]?.[1]===row[1]
+       if(!sameEnd||!Array.isArray(existing)||samples.length>=existing.length)history[key]=samples
+     }
      else if(row[0]!==latest[key]?.[0]||row[1]!==latest[key]?.[1])delete history[key]
      latest[key]=row
    }
