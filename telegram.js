@@ -19,12 +19,13 @@ function renderMacNews(){
   }
   const {items,exportedAt,latestTelegramAt,offline}=macData
   const stale=Date.now()-exportedAt>90*60000
-  const issue=offline||macFailure||stale
+  const delayed=Date.now()-latestTelegramAt>90*60000
+  const issue=offline||macFailure||stale||delayed
   const latest=items[0]?.published
   brief.textContent=(issue?'Bản lưu · ':'')+(latest?'Tin liên quan lúc '+fmt(latest):'Chưa có tin liên quan')
   brief.classList.toggle('late',!!issue)
   times.textContent='Mac đồng bộ '+fmt(exportedAt)+' · Bài mới nhất trước lọc '+fmt(latestTelegramAt)+' · Giờ VN'
-  alert.textContent=(issue?'Chưa có bản đồng bộ mới. ':'')+'Tin từ các kênh công khai do Mac tổng hợp. Tin chờ kiểm chứng chưa làm thay đổi ma trận.'
+  alert.textContent=(macFailure||offline?'Lỗi tải, đang xem bản lưu. ':stale?'Đã quá 90 phút từ lần đồng bộ. ':delayed?'Nguồn chưa có bài mới trong 90 phút. ':'')+'Tin từ các kênh công khai do Mac tổng hợp. Tin chờ kiểm chứng chưa làm thay đổi ma trận.'
   const groups=['Tất cả','Chờ kiểm chứng','Đã xếp vào hồ sơ',...new Set(items.map(x=>x.topic))]
   if(!groups.includes(macFilter))macFilter='Tất cả'
   const scroll=list.scrollTop

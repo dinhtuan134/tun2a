@@ -1,0 +1,22 @@
+[
+  {
+    "title": "Fed · Chính sách tiền tệ",
+    "url": "https://www.federalreserve.gov/feeds/press_monetary.xml",
+    "host": "federalreserve.gov"
+  },
+  {
+    "title": "ECB · Thông cáo và phát biểu",
+    "url": "https://www.ecb.europa.eu/rss/press.html",
+    "host": "ecb.europa.eu"
+  },
+  {
+    "title": "BLS · CPI Mỹ",
+    "url": "https://www.bls.gov/feed/cpi.rss",
+    "host": "bls.gov"
+  },
+  {
+    "title": "VnExpress · Kinh doanh",
+    "url": "https://vnexpress.net/rss/kinh-doanh.rss",
+    "host": "vnexpress.net"
+  }
+]

@@ -22,3 +22,10 @@
 .macShelf .feedLink .filed{color:#bed9fa}
 .macShelf .feedFilters button{font-size:14px;min-height:38px}
 @media(max-width:600px){.macBrief{display:block;margin:3px 0 0 18px}.macTimes{font-size:13px}.macTools{gap:6px}.macShelf .feedFilters{flex-wrap:nowrap;overflow-x:auto}.macShelf .feedFilters button{flex-shrink:0}}
+
+.observations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 16px}
+.observations a{display:grid;padding:12px 14px;gap:3px;border:1px solid #273644;background:#10171e;border-radius:12px;color:#b3cad9;font-size:14px}
+.observations a:hover{border-color:#6de0c9}
+.observations b{font-size:20px;color:#f5f9fc}
+.observations small{font-size:13px}
+@media(max-width:680px){.observations{grid-template-columns:1fr 1fr}.observations b{font-size:17px}}

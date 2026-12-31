@@ -47,6 +47,7 @@ function scenario(){
  const label=asset===1?'Nếu lãi vay mua nhà…':asset===0?'Nếu NHNN thay đổi lãi suất tái cấp vốn…':'Nếu Fed thay đổi lãi suất trong một quý…'
  const opts=asset===1?realEstate:asset===0?casesVN:fedChoices
  return `<div class="case6"><div class="between caseTitle"><h1>Thử kịch bản</h1><button onclick="scenarioFor(3,0)" class="jump">Về ví dụ BTC</button></div>
+ <div id="marketStrip" class="observations"></div>
  <div class="caseGrid"><div class="control6">
  <fieldset><legend><b>1</b> Anh muốn xem tài sản nào?</legend>
  <div class="picks asset6">${assets6.slice(0,4).map(j=>pick('asset',j,names[j],asset)).join('')}
@@ -66,7 +67,7 @@ function quantitative(){
  const label=ev===1?'quý Fed tăng trở lại sau ít nhất một quý không tăng':'quý Fed '+fedChoices[ev].toLowerCase()
  const delta=100*(C/B-A/N),below=delta<0
  const textSmall=B<=6?'Chỉ có '+B+' lần quan sát. Chưa đủ để suy ra xác suất cho lần tới.'+(len>1?' Các khoảng đo có thể chồng lấn.':''):'Nhiều quý thuộc cùng một chu kỳ lãi suất.'+(len>1?' Các khoảng đo còn chồng lấn.':'')+' Đây là thống kê quá khứ.'
- return `<div class="result6"><div class="ey">LỊCH SỬ 2017–2025 · ${name}</div>
+ return `<div class="result6"><div class="ey">LỊCH SỬ Q1/2017–${qLabel(series().at(-1)[0])} · ${name}</div>
  <h2>Sau ${label}, ${name} có tăng trong ${horizonWords()} tiếp theo?</h2>
  <div class="score6"><strong>${C}<span>/${B}</span></strong><div><b>lần tăng giá</b><small>${B-C} lần không tăng</small></div>${B>6?`<div class="freq6">${freq(C,B)}</div>`:''}</div>
  <div class="dots6" aria-label="${C} lần tăng, ${B-C} lần không tăng">${hits.map(x=>`<i class="${x.up?'yes':'no'}" title="${qLabel(x.d)} · ${pct(x.r*100)}">${x.up?'↑':'↓'}</i>`).join('')}</div>

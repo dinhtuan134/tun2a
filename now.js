@@ -31,6 +31,7 @@ function go(i){if($('detail').open)$('detail').close();page=i;render();syncRoute
 function render(){
 $('nav').innerHTML=ns.map((n,i)=>`<button class="${page==i?'on':''}" onclick="go(${i})">${icon(pics[i])}${n}</button>`).join('')
 $('main').innerHTML=[matrix,influence,pivots,scenario][page]()+`<footer class="foot"><span>Ma trận chốt 29/12/2026 · Tin mới được hiển thị riêng</span><a href="legacy/index.html">V4 · Giả lập và ghi chú cũ ↗</a></footer>`
+ if(typeof showMarket==='function')showMarket()
  if(typeof renderMacNews==="function")renderMacNews()
  if(typeof refreshFeed==='function')refreshFeed()
 }
@@ -42,12 +43,13 @@ if(period===1&&(j===1||[3,5,6,7,8].includes(i)))return '?'
 return R[i][6][j]}
 function matrix(){
 let a=[[0,1],[2,3,4,5],[6,7,8,9]][group],rows=group?[0,1,2,3,4]:[0,5,6,7,8,1,2,3,4]
-return title('Ma trận tác động','Chạm vào yếu tố để xem dữ kiện và nguồn.')+`
+return title('Ma trận tác động','Số liệu thị trường cập nhật riêng. Nhận định được duyệt đến 29/12/2026.')+`
+<div id="marketStrip" class="observations"></div>
 <details class="newsShelf macShelf" id="macNews"><summary><span class="macName">Telegram · Mac</span><span class="macBrief">Đang kiểm tra…</span></summary>
 <div class="macTools"><div class="macTimes"></div><button type="button" class="macReload">Tải lại</button></div>
 <div class="macAlert" role="status"></div><div class="feedFilters"></div>
 <div class="macList" tabindex="0" aria-label="Tin Telegram theo nhóm"></div></details>
-<details class="newsShelf" id="sourceNews"><summary>Tin từ nguồn · Đang kiểm tra…</summary><div class="feedBody"></div></details><section class="lead"><div><small>Fed · Lãi suất mục tiêu</small><b>4,00–4,25%</b><p>2 lần tăng trong 3 kỳ</p></div>
+<details class="newsShelf" id="sourceNews"><summary>Tin từ nguồn · Đang kiểm tra…</summary><div class="feedBody"></div></details><section class="lead"><div><small>Fed · Quyết định 09/12/2026</small><b>4,00–4,25%</b><p>2 lần tăng trong 3 kỳ</p></div>
 <div><small style="display:block;text-align:center;font-size:11px">Trần lãi suất theo kỳ họp</small><div class="plot" aria-label="Trần lãi suất Fed theo kỳ họp">${['3,75','4,00','4,00','4,25'].map((n,i)=>`<div><span>${n}%</span><i style="height:${[6,17,17,29][i]}px"></i>${['29/7','16/9','28/10','09/12'][i]}</div>`).join('')}</div></div>
 <div><small>Trung vị dự báo cuối 2027</small> <b>4,6%</b><p> · Thành viên FOMC</p><button onclick="show(0)">Xem nguồn và dải dự báo →</button></div></section>
 <button class="trycase" onclick="scenarioFor(3,0)"><span>${icon('fork',18)}Thử kịch bản</span> Nếu Fed tăng lãi, BTC sẽ ra sao? <b>→</b></button><div class="toolbar">${seg(['Việt Nam','Toàn cầu','Nhóm khác'],group,'choose')}<button class="jump mini" onclick="only=!only;render()">${only?'Hiện nhận định →':'Chỉ xem dữ kiện'}</button></div>
