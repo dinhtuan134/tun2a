@@ -1,18 +1,19 @@
 name: Refresh public observations
-on:
+"on":
   schedule:
-    - cron: '8,38 * * * *'
+    - cron: '8,38 * * * *' # market only
   workflow_dispatch:
   push:
     branches: [gh-pages]
-    paths: ['.github/workflows/refresh.yml', 'reader/**']
+    paths: ['telegram.json', '.github/workflows/refresh.yml', '.github/daily.py', '.github/publish.sh', 'reader/**']
 permissions:
   contents: write
-concurrency:
-  group: public-data
-  cancel-in-progress: false
 jobs:
-  collect:
+  market:
+    if: github.event_name != 'push' || github.event.head_commit.message != 'Update filtered Telegram headlines'
+    concurrency:
+      group: public-data
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -20,36 +21,41 @@ jobs:
         with:
           ref: gh-pages
           fetch-depth: 0
-      - name: Load last successful observations
+      - name: Market
         run: |
           mkdir -p reader/website
-          for file in news.json market.json; do
-            git show "origin/public-data:$file" > "reader/website/$file" 2>/dev/null || cp "$file" "reader/website/$file"
-          done
-      - name: RSS
-        id: rss
-        continue-on-error: true
-        run: python3 reader/collect.py
-      - name: Market
-        id: market
-        continue-on-error: true
-        run: python3 reader/market.py
-      - name: Publish data only
+          git show origin/public-data:market.json > reader/website/market.json || cp market.json reader/website/
+          python3 reader/market.py
+          bash .github/publish.sh market.json 'Refresh market observations'
+  news:
+    if: github.event_name != 'schedule'
+    concurrency:
+      group: daily-mac-news
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: gh-pages
+          fetch-depth: 0
+      - name: Check today's Mac export and last completed review in Viet Nam
+        id: daily
         run: |
-          cp reader/website/{news,market}.json "$RUNNER_TEMP/"
-          if git show-ref --verify --quiet refs/remotes/origin/public-data; then
-            git switch -c public-data origin/public-data
-          else
-            git switch --orphan public-data
-          fi
-          cp "$RUNNER_TEMP/"{news,market}.json .
-          git add news.json market.json
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          if ! git diff --cached --quiet; then
-            git commit -m "Refresh public RSS and market observations"
-            git push origin HEAD:public-data
-          fi
-      - name: Flag failed sources
-        if: steps.rss.outcome == 'failure' || steps.market.outcome == 'failure'
-        run: exit 1
+          mkdir -p reader/website
+          git show origin/public-data:news.json > reader/website/news.json
+          python3 .github/daily.py plan
+      - name: RSS once per Mac day
+        if: steps.daily.outputs.action == 'rss'
+        run: |
+          python3 reader/collect.py
+          bash .github/publish.sh news.json 'Collect daily public RSS after Mac sync'
+      - name: Review public RSS and filtered Telegram headlines
+        if: steps.daily.outputs.action == 'rss' || steps.daily.outputs.action == 'ai'
+        run: |
+          docker run -d --name reader-ai --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:11434:11434 ollama/ollama:0.12.6
+          trap 'docker rm -f reader-ai >/dev/null' EXIT
+          curl --silent --show-error --fail --retry 8 --retry-connrefused http://127.0.0.1:11434/api/version
+          docker exec reader-ai ollama pull qwen3:4b-instruct > /dev/null 2>&1 || docker exec reader-ai ollama pull qwen3:4b-instruct
+          python3 .github/daily.py review
+          bash .github/publish.sh news.json 'Complete daily AI review for the Mac sync'
