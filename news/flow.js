@@ -95,10 +95,12 @@ function validateFeed(src){
  return {exportedAt:src.exportedAt,latestTelegramAt:src.latestTelegramAt,items:[...items.values()].sort((a,b)=>b.published-a.published)};
 }
 function combine(data,archive){
- const base=archive?.events||[],urls=new Set(base.flatMap(a=>a.milestones.flatMap(m=>m.sources.map(s=>s.url))));
+ const base=archiveBase(archive),urls=new Map(),posts=distinctPosts(data);
+ for(const a of base)for(const m of a.milestones)for(const s of m.sources)urls.set(canonical(s.url),m);
  const buckets=new Map();
- for(const x of data?.items||[]){
-  if(urls.has(x.url))continue;
+ for(const x of posts){
+  const matched=urls.get(x.url);
+  if(matched)continue;
   const tags=detect(x.title),primary=tags[0],name=primary?.[1]||x.topic,cat=primary?.[3]||x.topic;
   const id='tg:'+ (primary?primary[0]+':'+day(x.published):x.url);
   if(!buckets.has(id))buckets.set(id,{id,entity:name,topic:x.topic,categoryLabel:cat,status:'library',brief:{group:cat,tags:[name]},title:x.title,milestones:[]});
@@ -108,7 +110,7 @@ function combine(data,archive){
  for(const a of buckets.values()){
   if(a.milestones.length>1){a.status='tracking';a.title=a.entity+' · '+dm(a.milestones[0].sources[0].publishedAt)+' · '+a.milestones[0].title;a.watch='Các tin cùng chủ đề trong ngày. Chưa xác nhận chúng thuộc cùng một sự kiện.'}
  }
- return {events:[...buckets.values(),...base],prices:archive?.prices||[],exportedAt:data?.exportedAt||archive?.exportedAt};
+ return {events:[...buckets.values(),...base],prices:archive?.prices||[],exportedAt:data?.exportedAt||historyFeed?.exportedAt||archive?.exportedAt||flowHistory?.exportedAt};
 }
 const hasPlans=()=>typeof stPlan!=='undefined'&&typeof stLabel!=='undefined',hasRefs=()=>typeof steleRefs!=='undefined'&&typeof stClips!=='undefined';
 const stamp=t=>valid(t)?hour(t)+' · '+date(t):'—';
@@ -134,11 +136,11 @@ function status(){
  const now=Date.now(),outdated=remote&&now-remote.exportedAt>ttl,quiet=remote&&now-remote.latestTelegramAt>ttl;
  const state=stopped?'Tạm dừng':issue||cached?'Bản lưu':outdated?'Đồng bộ chậm':quiet?'Nguồn im ắng':remote?'Telegram':'Đang tải';
  const format=t=>dm(t)+' '+hour(t);
- $('#statusText').textContent=remote||all.length?(remote?state:'Kho máy')+' · '+format(all[0].t):issue?'Chưa có dữ liệu':state;
+ $('#statusText').textContent=remote||all.length?(remote?state:issue?'Bản lưu':'Kho tin')+' · '+format(all[0].t):issue?'Chưa có dữ liệu':state;
  $('#statusDot').className='status-dot '+(stopped||issue||cached||outdated||quiet?'bad':remote?'ok':'');
- $('#connect').title=issue||'Nguồn và đồng bộ tin';
- $('#health').textContent=remote?'Mac xuất '+format(remote.exportedAt)+'  ·  Trước lọc '+format(remote.latestTelegramAt)+'  ·  Qua lọc '+format(remote.items[0].published):issue||'Đang kiểm tra Telegram…';
- $('#health').classList.toggle('late',!!(stopped||issue||cached||quiet||outdated));
+ $('#connect').title=issue||historyIssue||flowIssue||'Nguồn và đồng bộ tin';
+ $('#health').textContent=(flowIssue||historyIssue?'Lịch sử chưa đồng bộ · ':'')+(remote?'Mac xuất '+format(remote.exportedAt)+'  ·  Trước lọc '+format(remote.latestTelegramAt)+'  ·  Qua lọc '+format(remote.items[0].published):issue||'Đang kiểm tra Telegram…');
+ $('#health').classList.toggle('late',!!(stopped||issue||cached||quiet||outdated||flowIssue||historyIssue));
  $('#stOpen').textContent=hasPlans()?'SteLe · '+Object.keys(stPlan).length:'SteLe · lỗi';
 }
 function installData(f,archive){
@@ -153,18 +155,90 @@ function installData(f,archive){
  paint(false);
  if(anchor){const after=Array.from(sc.querySelectorAll('[data-open]')).find(el=>el.dataset.open===anchor.dataset.open);if(after)sc.scrollTop+=after.getBoundingClientRect().top-y}
 }
-async function refresh(){
+const historyURL='https://raw.githubusercontent.com/dinhtuan134/tun2a/public-data/telegram-history.json';
+let historyFeed=null,historyIssue='',historyTime=0,flowHistory=null,flowIssue='',archiveRevision=0,appliedRevision=0;
+const canonical=u=>plain(u).replace(/^https:\/\/t\.me\/([\w]+)\/(\d+)\/?$/i,(_,c,n)=>'https://t.me/'+c.toLowerCase()+'/'+n);
+function archiveBase(local){
+ const events=new Map();
+ for(const a of [...(flowHistory?.events||[]),...(local?.events||[])]){
+  const old=events.get(a.id), ms=new Map([...(old?.milestones||[]),...a.milestones].map(y=>[y.id,y]));
+  events.set(a.id,{...old,...a,milestones:[...ms.values()]});
+ }
+ return [...events.values()];
+}
+function distinctPosts(f){
+ const rows=new Map();
+ for(const snap of [historyFeed,f].filter(Boolean).sort((a,b)=>a.exportedAt-b.exportedAt)){
+  for(const row of snap.items)rows.set(canonical(row.url),row);
+ }
+ return [...rows.values()].sort((a,b)=>b.published-a.published);
+}
+async function readJSON(path){
+ const r=await fetch(path,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
+ if(!r.ok)throw Error('HTTP '+r.status);
+ return r.json()
+}
+async function archiveTick(v,force){
+ if(!force&&historyTime&&Date.now()-historyTime<300000)return;
+ try{
+ const data=await readJSON(historyURL+'?v='+Math.floor(Date.now()/300000));
+ const h=validateFeed(data);
+ if(!Number.isSafeInteger(data.snapshots)||data.snapshots<1||h.items.length<(historyFeed?.items.length||0)||h.exportedAt<(historyFeed?.exportedAt||0))throw Error('Kho trả về bản cũ hơn');
+ if(v!==revision)return;
+ if(!historyFeed||JSON.stringify(h.items)!==JSON.stringify(historyFeed.items))archiveRevision++;
+ historyFeed={...h,snapshots:data.snapshots};historyTime=Date.now();historyIssue='';
+ try{localStorage.setItem(cacheID+':archive',JSON.stringify(historyFeed))}catch{}
+ }catch(e){if(v===revision)historyIssue='Chưa cập nhật được kho Telegram. '+e.message}
+}
+async function loadHistory(v,force){
+ if(!historyFeed){
+ try{const x=JSON.parse(localStorage.getItem(cacheID+':archive'));historyFeed={...validateFeed(x),snapshots:x.snapshots};archiveRevision++}catch{}
+ }
+ const jobs=[archiveTick(v,force)];
+ if(!flowHistory)jobs.push((async()=>{
+ try{
+ const db=await readJSON('./flow-history.json');
+ if(!valid(db.exportedAt)||!db.events?.length||!db.events.every(a=>a.milestones?.length&&a.milestones.every(y=>y.sources?.length)))throw Error('Định dạng kho không hợp lệ');
+ if(v!==revision)return;
+ flowHistory=db;flowIssue='';archiveRevision++;
+ }catch(e){if(v===revision)flowIssue='Chưa tải được lịch sử Flow Lens. '+e.message}
+ })());
+ if(!historyFeed)jobs.push((async()=>{
+ try{const data=await readJSON('./telegram-seed.json');const h=validateFeed(data);
+ if(!historyFeed&&v===revision){historyFeed={...h,snapshots:data.snapshots};archiveRevision++}
+ }catch{}
+ })());
+ await Promise.all(jobs);
+}
+function historyInfo(){
+ const tg=distinctPosts(remote), sources=new Set(all.flatMap(x=>x.src.map(s=>canonical(s[1]))));
+ const flowCount=flowHistory?.events.reduce((n,a)=>n+a.milestones.length,0)||0;
+ return '<h3>Lịch sử NEWS</h3><p>'+(all.length?all.length+' mốc · '+sources.size+' liên kết nguồn<br>'+stamp(all.at(-1).t)+' → '+stamp(all[0].t):'Đang tải lịch sử')+'</p>'+
+ '<p>Flow Lens · '+flowCount+' mốc lịch sử<br>Telegram · '+tg.length+' bài riêng biệt từ '+(historyFeed?.snapshots||0)+' bản xuất đã lưu và bản mới nhất. Tin trùng nguồn được ghép vào mốc cũ.</p>'+
+ (historyFeed?'<p>Kho đã xử lý đến bản xuất lúc '+stamp(historyFeed.exportedAt)+'. '+(historyTime?'Kiểm tra kho lúc '+stamp(historyTime):'Đang dùng bản lưu.')+'</p>':'')+
+ (flowIssue||historyIssue?'<p class="late">'+esc([flowIssue,historyIssue].filter(Boolean).join(' '))+'</p>':'')+
+ (all.length?'<div class="syncbtn"><button id="oldest">Tin đầu tiên</button><button id="newest">Tin mới nhất</button></div>':'')
+}
+async function refresh(force=false){
  if(loading||stopped)return;
  loading=true;const v=revision;
+ let incoming=remote;
  try{
- const r=await fetch(feedURL+'?v='+Math.floor(Date.now()/60000),{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
- if(!r.ok)throw Error('Telegram · HTTP '+r.status);
- const f=validateFeed(await r.json());if(v!==revision)return;
+ await Promise.all([loadHistory(v,force),(async()=>{
+ try{
+ const f=validateFeed(await readJSON(feedURL+'?v='+Math.floor(Date.now()/60000)));
+ if(v!==revision)return;
  if(f.exportedAt<seenExport)throw Error('Nguồn trả về bản cũ hơn');
- if(!remote||JSON.stringify(f.items)!==JSON.stringify(remote.items))installData(f,localArchive);
- remote=f;seenExport=f.exportedAt;cached=false;checked=Date.now();issue='';
+ incoming=f;seenExport=f.exportedAt;cached=false;checked=Date.now();issue='';
  try{localStorage.setItem(cacheID,JSON.stringify(f))}catch{}
  }catch(e){if(v===revision)issue='Chưa thể cập nhật Telegram. '+e.message}
+ })()]);
+ if(v!==revision)return;
+ if((incoming||historyFeed||flowHistory||localArchive)&&(!all.length||archiveRevision!==appliedRevision||JSON.stringify(incoming?.items)!==JSON.stringify(remote?.items))){
+  installData(incoming,localArchive);appliedRevision=archiveRevision;
+ }
+ remote=incoming;
+ }catch(e){if(v===revision)issue='Chưa thể ghép dữ liệu. '+e.message}
  finally{loading=false;status();if($('#pop').open&&$('#label').textContent==='Nguồn tin & dữ liệu')syncInfo();if(!all.length)feed()}
 }
 
@@ -1088,17 +1162,20 @@ function showDialog(title,html){
 }
 function syncInfo(){
  showDialog('Nguồn tin & dữ liệu',
- '<h3>Binance Flow Lens · Telegram</h3>'+
+ historyInfo()+'<h3>Bản xuất mới nhất từ Mac</h3>'+
  (remote?'<p>Mac xuất dữ liệu lúc '+stamp(remote.exportedAt)+'<br>Bài mới nhất trước lọc lúc '+stamp(remote.latestTelegramAt)+'<br>Tin mới nhất sau lọc lúc '+stamp(remote.items[0].published)+'</p><p>'+remote.items.length+' tin công khai · '+remote.items.filter(x=>x.pending).length+' chờ duyệt · '+new Set(remote.items.map(x=>x.channel)).size+' kênh</p>':'<p>Chưa có bản tin từ Mac.</p>')+
  (issue?'<p class="late">'+esc(issue)+'</p>':'')+(cached?'<p>Đang xem bản lưu trên trình duyệt.</p>':'')+
  (checked?'<p>Lần đọc thành công gần nhất lúc '+stamp(checked)+'</p>':'')+
- '<p>Giờ Việt Nam. Trang kiểm tra mỗi phút khi mở và báo chậm sau 90 phút. Khoảng cách giữa hai tin qua lọc có thể dài hơn. Dữ liệu chỉ gồm các tiêu đề mà Mac đã xuất công khai.</p>'+
+ '<p>Giờ Việt Nam. Trang kiểm tra tin mỗi phút và lịch sử mỗi 5 phút khi mở. Cảnh báo sau 90 phút. Khoảng cách giữa hai tin qua lọc có thể dài hơn. Kho gồm các mốc Flow Lens có nguồn công khai và tiêu đề đã lọc từ Mac.</p>'+
  '<div class="syncbtn"><button id="retry">Kiểm tra ngay</button><button id="stop">'+(stopped?'Tiếp tục':'Tạm dừng')+'</button><button id="pickFile">Mở thêm kho Flow Lens</button></div>'+
  '<p>Chọn news-data.js hoặc state.json để ghép thêm kho riêng ngay trên máy. Đóng trang để bỏ kho nhập. '+(localArchive?'Đã ghép '+localArchive.events.length+' hồ sơ.':'')+'</p>'+
  '<h3>SteLe</h3><p>'+ (hasPlans()?Object.keys(stPlan).length+' nhóm câu hỏi':'Chưa kết nối')+(hasRefs()?' · '+Object.keys(steleRefs).length+' phương pháp có nguồn · '+stClips.length+' đoạn tham khảo':' · Chưa có tham chiếu')+'</p>'+
  '<p>Các cụm cùng ngày được gợi ý theo tiêu đề. Nhãn chờ duyệt giữ nguyên từ nguồn. Bấm vào tin để xem gợi ý đối chiếu của SteLe.</p>'+
  '<h3>Biểu đồ</h3><p>Bấm đúp hoặc chọn 15p quanh tin. BTC dùng Binance Spot. Giá ở bốn ô và dữ liệu ngày dự phòng được lưu đến 24/12/2026. Có thể nhập thêm dữ liệu 15 phút.</p>'+Object.values(meta).map(a=>'<p>'+link(a[5],a[6])+'</p>').join(''));
- $('#retry').onclick=()=>{stopped=false;refresh()};
+ for(const [id,m] of [['oldest',all.at(-1)],['newest',all[0]]]){
+  const b=$('#'+id);if(b)b.onclick=()=>{$('#pop').close();root('feed',true);centerAt(m.t,7*96,.5);detail(m,'group',true)}
+ }
+ $('#retry').onclick=()=>{stopped=false;refresh(true)};
  $('#stop').onclick=()=>{stopped=!stopped;revision++;status();syncInfo();if(!stopped)refresh()};
  $('#pickFile').onclick=()=>$('#filein').click();
 }
@@ -1171,7 +1248,7 @@ document.addEventListener('flowlens:news',()=>{showNews();tick()});
 initNav();add15();cards();showNews();
 new ResizeObserver(chart).observe($('#plot'));
 function tick(){status();if(!document.hidden&&!$('#newsWorkspace').hidden&&!$('#terminal').hidden)refresh()}
-setInterval(tick,60000);document.addEventListener('visibilitychange',tick);tick();
+setInterval(tick,60000);document.addEventListener('visibilitychange',tick);window.addEventListener('online',()=>refresh(true));tick();
 
 setInterval(()=>{if(!document.hidden&&!$('#terminal').hidden&&!$('#newsWorkspace').hidden&&key==='BTC'&&edge>=Date.now()-Q&&!moving&&!pinch){edge=rightTime();chart()}},35000);
 
