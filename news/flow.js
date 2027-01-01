@@ -57,7 +57,8 @@ function unpack(data){
  out.sort((a,b)=>b.t-a.t);for(const m of out){let n=dnum(m.t);if(!buckets.has(n))buckets.set(n,[]);buckets.get(n).push(m)}
  const hourly=new Map(DB.prices);for(let p of Array.isArray(data.prices)?data.prices:[])if(Array.isArray(p)&&valid(p[0])&&Number.isFinite(p[1])&&p[1]>0)hourly.set(p[0],p[1]);
  clock=[...hourly].sort((a,b)=>a[0]-b[0]);all=out;byId=lookup;byDay=buckets;days=[...byDay.keys()];briefs=out.filter(m=>m.e.brief);
- groups=[...new Set(out.filter(m=>m.e.tracking).map(m=>m.e))].sort((a,b)=>b.ms.length-a.ms.length||b.ms[0].t-a.ms[0].t);
+ const recentMinutes=e=>Number(e.id.startsWith('tg:0:minutes:')&&out[0].t-e.ms[0].t<3*DAY);
+ groups=[...new Set(out.filter(m=>m.e.tracking).map(m=>m.e))].sort((a,b)=>recentMinutes(b)-recentMinutes(a)||b.ms.length-a.ms.length||b.ms[0].t-a.ms[0].t);
  syncStamp=data.exportedAt;read=toRead();
 }
 const get=id=>byId.get(String(id)),today=()=>Math.max(24,days[0]??dnum(Date.now())),newsOn=n=>byDay.get(n)||[];
@@ -79,6 +80,10 @@ const concepts=[
  [22,'Vàng',/\b(gia vang|vang mieng|vang the gioi|xau|gold)\b/,'Thị trường & hàng hóa'],
  [23,'Tài sản số',/\b(crypto|tien ma hoa|tien so|stablecoin|usdt|usdc|binance|coinbase|altcoin)\b/,'Crypto']
 ];
+function isFedMinutes(title){
+ const s=fold(title);
+ return /\b(fed|fomc|federal reserve|federal open market committee|cuc du tru lien bang)\b/.test(s)&&/\b(bien ban|minutes)\b/.test(s);
+}
 function detect(title){
  const s=fold(title);
  return concepts.filter(([id,,rx])=>rx.test(s)&&(id!==10||/\bAI\b/.test(title)||/tri tue nhan tao|openai|chatgpt|nvidia|data center/.test(s))&&(id!==11||/\b(my|hoa ky|us|usa|nonfarm|nfp|jolts)\b/.test(s)));
@@ -101,13 +106,18 @@ function combine(data,archive){
  for(const x of posts){
   const matched=urls.get(x.url);
   if(matched)continue;
-  const tags=detect(x.title),primary=tags[0],name=primary?.[1]||x.topic,cat=primary?.[3]||x.topic;
-  const id='tg:'+ (primary?primary[0]+':'+day(x.published):x.url);
+  const minutes=isFedMinutes(x.title),tags=detect(x.title),primary=minutes?concepts.find(c=>c[0]===0):tags[0],name=primary?.[1]||x.topic,cat=primary?.[3]||x.topic;
+  const id='tg:'+ (primary?primary[0]+(minutes?':minutes:':':')+day(x.published):x.url);
   if(!buckets.has(id))buckets.set(id,{id,entity:name,topic:x.topic,categoryLabel:cat,status:'library',brief:{group:cat,tags:[name]},title:x.title,milestones:[]});
   const a=buckets.get(id);
+  if(minutes){
+   a.status='tracking';a.title='Fed · Biên bản họp FOMC · '+date(x.published);
+   a.brief.tags=['Fed','FOMC','FOMC Meeting Minutes','Biên bản cuộc họp Fed'];
+  }
   a.milestones.push({id:x.url,title:x.title,summary:(x.pending?'Chờ duyệt':'Đã qua bộ lọc')+' · '+x.topic+' · @'+x.channel,pending:x.pending||!primary,channelPending:x.pending,telegram:true,category:cat,sources:[{publishedAt:x.published,url:x.url,name:'@'+x.channel}]});
  }
  for(const a of buckets.values()){
+  if(a.id.startsWith('tg:0:minutes:'))continue;
   if(a.milestones.length>1){a.status='tracking';a.title=a.entity+' · '+dm(a.milestones[0].sources[0].publishedAt)+' · '+a.milestones[0].title;a.watch='Các tin cùng chủ đề trong ngày. Chưa xác nhận chúng thuộc cùng một sự kiện.'}
  }
  return {events:[...buckets.values(),...base],prices:archive?.prices||[],exportedAt:data?.exportedAt||historyFeed?.exportedAt||archive?.exportedAt||flowHistory?.exportedAt};
@@ -318,13 +328,13 @@ function chart(){
  });
  if(markOn){
  const cap=Math.max(1,Math.floor((R-L)/(tight?103:139))),pool=eventsHere.slice().sort((a,b)=>score(b)-score(a)||b.t-a.t),pins=[];
- function score(m){return (m.id===active?.id?100:m===all[0]?60:0)+(m.e.tracking?6:0)+(m.p==='P1'?4:m.p==='P2'?2:0)+m.e.level}
+ function score(m){return (m.id===active?.id?100:m===all[0]?60:0)+(m.e.id.startsWith('tg:0:minutes:')?20:0)+(m.e.tracking?6:0)+(m.p==='P1'?4:m.p==='P2'?2:0)+m.e.level}
  for(let k=0;k<cap;k++){
  let candidates=pool.filter(z=>Math.min(cap-1,Math.floor((z.t-from)/(to-from)*cap))===k);
  let m=candidates.find(z=>z===active)||candidates.find(z=>!pins.some(p=>p.e===z.e))||candidates[0];
  if(!m)continue;
  let cx=X(m.t),slot=(R-L)/cap,bw=Math.min(slot-5,tight?99:131),x=Math.min(L+(k+1)*slot-bw-2,Math.max(L+k*slot+2,cx-bw*.5)),col=color[m.cat]||'#64dabb';
- let short=(m.title.match(/\b(?:GDP|PCE|CPI|ETF|FOMC|SEC|ECB|BoJ|Fed|PMI|OPEC|NVIDIA|Binance|BTC|ETH|USDT)\b/i)?.[0]||(m.e.name==='Hải quan Hàn Quốc'?'HQ Hàn Quốc':m.e.name)).replace(/ \(.+\)/,'');
+ let short=m.e.id.startsWith('tg:0:minutes:')?'FOMC':(m.title.match(/\b(?:GDP|PCE|CPI|ETF|FOMC|SEC|ECB|BoJ|Fed|PMI|OPEC|NVIDIA|Binance|BTC|ETH|USDT)\b/i)?.[0]||(m.e.name==='Hải quan Hàn Quốc'?'HQ Hàn Quốc':m.e.name)).replace(/ \(.+\)/,'');
  if(tight&&short==="Bitcoin")short="BTC";if(tight&&short==="HQ Hàn Quốc")short="Hàn Quốc";const len=Math.floor((bw-(tight?41:55))/(tight?5.9:6.4));if(short.length>len)short=short.slice(0,len-1)+'…';
  pins.push(m);
  svg+=line(cx,32,cx,B+6,col,'stroke-dasharray="3 4" opacity=".56" pointer-events="none"')+'<path d="M'+(x+bw*.5)+' 26 L'+cx+' 32" stroke="'+col+'" fill="none" pointer-events="none"/>';
