@@ -1,0 +1,108 @@
+name: Build Tun2a AI matrix
+"on":
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Refresh public observations']
+    branches: [gh-pages]
+    types: [completed]
+  push:
+    branches: [gh-pages]
+    paths: ['model/**', '.github/workflows/matrix.yml']
+permissions:
+  contents: read
+concurrency:
+  group: tun2a-matrix
+  cancel-in-progress: false
+jobs:
+  inputs:
+    if: github.ref == 'refs/heads/gh-pages' && (github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    outputs:
+      due: ${{ steps.freeze.outputs.due }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          ref: public-data
+          path: data
+          persist-credentials: false
+      - id: freeze
+        run: python3 -B model/build.py prepare
+      - uses: actions/upload-artifact@v7
+        if: steps.freeze.outputs.due == 'true'
+        with:
+          name: public-input
+          path: context.json
+          retention-days: 1
+  build:
+    needs: inputs
+    if: needs.inputs.outputs.due == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: public-input
+      - name: Infer independent cells for one horizon and factor group
+        run: |
+          docker run -d --name matrix-ai --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:11434:11434 ollama/ollama:0.12.6@sha256:a61a8fd395dbb931cc8cb1b5da7a2510746575c87113fdc45b647ee59ef7f808
+          trap 'docker rm -f matrix-ai >/dev/null' EXIT
+          curl -fsS --retry 20 --retry-delay 2 --retry-all-errors --max-time 5 http://127.0.0.1:11434/api/version
+          for try in 1 2 3; do
+            if docker exec matrix-ai ollama pull qwen3:4b-instruct >/dev/null 2>&1; then break; fi
+            if [ "$try" = 3 ]; then exit 1; fi
+            sleep 8
+          done
+          python3 -Bu model/analyze.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: slice-${{ matrix.part }}
+          path: batch-*.json
+          retention-days: 1
+          if-no-files-found: error
+  publish:
+    needs: [inputs,build]
+    if: always() && !cancelled() && needs.inputs.outputs.due == 'true'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          ref: public-data
+          path: data
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          name: public-input
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: slice-*
+          merge-multiple: true
+          path: out
+      - name: Publish only validated decisions and outcome ledger
+        run: |
+          python3 -B model/build.py publish
+          cd data
+          git add -- matrix.json matrix-outcomes.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish dated AI matrix and forward test'
+          for try in 1 2 3; do
+            if git push origin HEAD:public-data; then exit 0; fi
+            git fetch origin public-data
+            git rebase FETCH_HEAD
+          done
+          exit 1
