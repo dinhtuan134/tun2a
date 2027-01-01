@@ -53,9 +53,10 @@ jobs:
       - name: Review public RSS and filtered Telegram headlines
         if: steps.daily.outputs.action == 'rss' || steps.daily.outputs.action == 'ai'
         run: |
-          docker run -d --name reader-ai --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:11434:11434 ollama/ollama:0.12.6
+          docker run -d --name reader-ai --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:11434:11434 ollama/ollama:0.12.6@sha256:a61a8fd395dbb931cc8cb1b5da7a2510746575c87113fdc45b647ee59ef7f808
           trap 'docker rm -f reader-ai >/dev/null' EXIT
-          curl --silent --show-error --fail --retry 8 --retry-connrefused http://127.0.0.1:11434/api/version
+          trap 'docker logs --tail 20 reader-ai' ERR
+          curl --silent --show-error --fail --retry 20 --retry-delay 2 --retry-all-errors --max-time 5 http://127.0.0.1:11434/api/version
           docker exec reader-ai ollama pull qwen3:4b-instruct > /dev/null 2>&1 || docker exec reader-ai ollama pull qwen3:4b-instruct
           python3 .github/daily.py review
           bash .github/publish.sh news.json 'Complete daily AI review for the Mac sync'
