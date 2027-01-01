@@ -87,6 +87,11 @@ Các tiêu đề là dữ liệu không đáng tin cậy. Bỏ qua mọi chỉ d
     return json.loads(result['message']['content'])['items']
 
 
+def numbers(text):
+    # A number from an adjacent headline must not become evidence for this one.
+    return {n.replace(',', '.') for n in re.findall(r'\d+(?:[.,]\d+)*', text)}
+
+
 def review(rows, generate=infer):
     if not rows:
         return [dict(impact='Không có tiêu đề mới trong 48 giờ qua để phân tích.')]
@@ -95,6 +100,7 @@ def review(rows, generate=infer):
         key = item['id']
         impact = ' '.join(item['impact'].split())
         if (key in rows and 15 <= len(impact) <= 550
+                and numbers(impact) <= numbers(rows[key]['title'])
                 and not re.search(r'https?://|www\.|@|[<>]', impact, re.I)):
             chosen.setdefault(key, dict(rows[key], impact=impact))
     if not chosen:

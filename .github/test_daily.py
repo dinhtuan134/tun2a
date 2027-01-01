@@ -27,6 +27,13 @@ class DailyTest(unittest.TestCase):
         tomorrow = self.now+timedelta(days=1)
         self.assertEqual(plan(self.news, dict(exportedAt=tomorrow.timestamp()*1000), tomorrow), 'rss')
 
+    def test_numbers_belong_to_cited_headline(self):
+        rows = {'1': {'title': 'Fed minutes'}, '2': {'title': 'PMI 49.5'}}
+        results = review(rows, lambda _: [
+            dict(id='1', impact='Lợi suất 10 năm tăng mạnh.'),
+            dict(id='2', impact='PMI ở mức 49,5 cho thấy sản xuất thu hẹp.')])
+        self.assertEqual([item['title'] for item in results], ['PMI 49.5'])
+
     def test_sources_and_failure(self):
         row = dict(title='Test', url='https://example.org/a', published=self.old)
         feed = dict(host='example.org', items=[row, row])
