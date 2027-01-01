@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Theo dõi giá, taker delta và CVD trên Binance Spot và Futures.">
+  <meta name="theme-color" content="#071013">
+  <title>NEWS · Binance Flow Lens</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23071013'/%3E%3Cpath d='M12 42l12-13 9 7 18-22' fill='none' stroke='%2335e0b7' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='51' cy='14' r='5' fill='%23f2b84b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="screen.css">
+</head>
+
+<body>
+  <main class="app-shell">
+    <nav class="market-tabs" role="tablist" aria-label="Khu vực phân tích" aria-orientation="vertical">
+      <button class="market-tab active" type="button" data-market="spot" role="tab" aria-selected="true" aria-controls="marketWorkspace">Spot</button>
+      <button class="market-tab" type="button" data-market="futures" role="tab" aria-selected="false" aria-controls="marketWorkspace">Futures</button>
+      <button class="market-tab" id="newsTab" type="button" data-market="news" role="tab" aria-selected="false" aria-controls="newsWorkspace">NEWS</button>
+    </nav>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div><h1>Binance Flow Lens</h1><p id="brandSubtitle">Spot order flow · dữ liệu công khai Binance</p></div>
+      </div>
+      <div class="connection"><button id="study" hidden></button><span id="statusDot" class="status-dot"></span><span id="statusText">Đang kết nối…</span></div>
+    </header>
+
+    <div id="marketWorkspace">
+    <section class="control-deck" aria-label="Điều khiển biểu đồ">
+      <div class="field coin-field"><span>Coin</span><div class="symbol-control"><div class="symbol-wrap"><input id="symbolInput" value="BTC" spellcheck="false" autocomplete="off" aria-label="Mã coin" role="combobox" aria-autocomplete="list" aria-controls="symbolSuggestions" aria-expanded="false"><b>/USDT</b></div><div id="symbolSuggestions" class="symbol-suggestions" role="listbox" hidden></div></div></div>
+      <label class="field"><span>Khung</span><select id="intervalSelect"><option value="1m">1 phút</option><option value="5m" selected>5 phút</option><option value="15m">15 phút</option><option value="1h">1 giờ</option><option value="4h">4 giờ</option><option value="12h">12 giờ</option><option value="1d">1 ngày</option><option value="3d">3 ngày</option><option value="4d">4 ngày</option><option value="1w">1 tuần</option><option value="2w">2 tuần</option><option value="1M">1 tháng</option></select></label>
+      <label class="field"><span>Số nến</span><select id="limitSelect"><option value="300">300</option><option value="500" selected>500</option><option value="1000">1.000</option></select></label>
+      <label class="field"><span>CVD tính từ</span><select id="anchorSelect"><option value="range" selected>Đầu dữ liệu đang xem</option><option value="day">Đầu mỗi ngày (UTC)</option></select></label>
+      <label class="field"><span>Thời gian</span><select id="rangeMode"><option value="latest" selected>Mới nhất</option><option value="history">Chọn khoảng lịch sử</option></select></label>
+      <div class="load-actions"><button id="loadButton" class="primary-button">Tải dữ liệu</button><button id="cancelLoad" class="cancel-button" hidden>Hủy tải</button></div>
+      <div id="historyFields" class="history-fields" hidden>
+        <label class="field"><span>Từ ngày/giờ</span><input id="startTimeInput" type="datetime-local" step="60"></label>
+        <label class="field"><span>Đến ngày/giờ</span><input id="endTimeInput" type="datetime-local" step="60"></label>
+        <small>Tính theo giờ trên máy của bạn · tối đa theo mục “Số nến”</small>
+      </div>
+    </section>
+
+    <section id="metricsGrid" class="metrics" aria-label="Chỉ số hiện tại">
+      <article><span>Giá cuối</span><strong id="lastPrice">—</strong><small id="priceChange">—</small></article>
+      <article><span id="deltaTitle">Spot taker delta nến cuối</span><strong id="lastDelta">—</strong><small id="deltaShare">—</small></article>
+      <article><span id="cvdTitle">Spot CVD hiện tại</span><strong id="lastCvd">—</strong><small id="cvdAnchorLabel">Tính từ đầu dữ liệu</small></article>
+      <article><span id="buyTitle">Spot buy chủ động</span><strong id="buyShare">—</strong><small>theo quote volume</small></article>
+      <article id="fundingCard" class="futures-only" hidden><span>Funding hiện tại</span><strong id="fundingRate">—</strong><small id="markPrice">—</small></article>
+      <article id="oiCard" class="futures-only" hidden><span>Open Interest hiện tại</span><strong id="openInterest">—</strong><small id="openInterestUsd">—</small></article>
+    </section>
+
+    <section class="chart-card">
+      <div class="chart-toolbar">
+        <div class="legend" aria-label="Chú giải"><span><i class="price-key"></i>Giá</span><span><i class="buy-key"></i>Delta mua</span><span><i class="sell-key"></i>Delta bán</span><span><i class="cvd-key"></i>CVD</span></div>
+        <div class="zoom-tools"><small class="scale-hint">Lăn thang bên phải để zoom · Kéo chart lên/xuống để xem</small><button id="zoomOut" title="Thu nhỏ">−</button><button id="zoomReset">Toàn bộ</button><button id="zoomIn" title="Phóng to">+</button></div>
+      </div>
+      <div id="chartWrap" class="chart-wrap">
+        <canvas id="flowChart" aria-label="Biểu đồ giá, taker delta và CVD"></canvas>
+        <div id="tooltip" class="tooltip" hidden></div>
+        <div id="loading" class="loading-state"><span></span>Đang lấy dữ liệu Binance…</div>
+      </div>
+        <div class="pane-labels" aria-hidden="true"><span>PRICE</span><span id="deltaPaneLabel">SPOT TAKER DELTA</span><span id="cvdPaneLabel">SPOT CVD</span></div>
+    </section>
+
+    <section id="spotVolume" class="spot-volume spot-only" aria-labelledby="spotVolumeTitle">
+      <header class="spot-volume-header">
+        <div>
+          <h2 id="spotVolumeTitle">Cơ cấu volume Binance Spot</h2>
+          <p>Dùng khung nến, số nến và khoảng thời gian ở trên. Ngày giờ hiển thị theo thiết bị.</p>
+          <p id="spotVolumeSelection"></p>
+        </div>
+        <div class="spot-volume-controls">
+          <label>Hiển thị
+            <select id="spotVolumeMode"><option value="volume">Volume USDT</option><option value="share">Tỷ trọng %</option></select>
+          </label>
+          <button id="spotVolumeLoad" type="button" class="primary-button">Tải cơ cấu Spot</button>
+          <button id="spotVolumeCancel" type="button" class="cancel-button" hidden>Dừng tải</button>
+        </div>
+      </header>
+      <p id="spotVolumeStatus" class="spot-volume-status" role="status">Lần tải đầu đọc nến của từng cặp Spot. Kết quả được lưu trên trình duyệt.</p>
+      <p id="spotVolumeLoaded" class="spot-volume-status"></p>
+      <p id="spotVolumeOpen" class="spot-volume-status spot-volume-open" hidden></p>
+      <div id="spotVolumeNavigation" class="spot-volume-navigation" hidden>
+        <span id="spotVolumeVisible"></span>
+        <div class="zoom-tools" role="group" aria-label="Zoom biểu đồ cơ cấu Spot">
+          <button id="spotVolumeZoomOut" type="button" aria-label="Thu nhỏ biểu đồ cơ cấu Spot" title="Thu nhỏ">−</button>
+          <button id="spotVolumeZoomReset" type="button">Toàn bộ</button>
+          <button id="spotVolumeZoomIn" type="button" aria-label="Phóng to biểu đồ cơ cấu Spot" title="Phóng to">+</button>
+        </div>
+      </div>
+      <div class="spot-volume-plot" id="spotVolumePlot" hidden>
+        <div class="spot-volume-axes">
+          <span class="spot-volume-price-axis">Giá BTC/USDT · Trục trái</span>
+          <span id="spotVolumeVolumeAxis">Volume USDT · Trục phải</span>
+        </div>
+        <canvas id="spotVolumeCanvas" role="img" tabindex="0" aria-describedby="spotVolumeCanvasHint"
+          aria-label="Đường giá BTC/USDT và biểu đồ miền chồng volume Binance Spot theo nến"></canvas>
+        <span id="spotVolumeCanvasHint" class="spot-volume-sr">Lăn chuột để zoom, kéo ngang để dịch vùng xem. Dùng phím mũi tên trái hoặc phải để chọn nến.</span>
+      </div>
+      <div id="spotVolumeDetail" class="spot-volume-detail" hidden>
+        <div class="spot-volume-total"><span id="spotVolumeDate"></span><strong id="spotVolumeTotal"></strong><small>Tổng ba miền</small></div>
+        <div><span class="spot-volume-price-axis">Giá BTC/USDT</span><strong id="spotVolumeBtcPrice"></strong><small id="spotVolumeBtcPriceKind"></small></div>
+        <div><span class="spot-volume-key btc-key">BTC / stablecoin &amp; fiat</span><strong id="spotVolume-btc"></strong><small id="spotVolume-btc-share"></small></div>
+        <div><span class="spot-volume-key alt-key">Alt / stablecoin &amp; fiat</span><strong id="spotVolume-alt"></strong><small id="spotVolume-alt-share"></small></div>
+        <div><span class="spot-volume-key cross-key">Coin / coin</span><strong id="spotVolume-cross"></strong><small id="spotVolume-cross-share"></small></div>
+        <p id="spotVolumeDayNote"></p>
+      </div>
+      <p class="spot-volume-scope">Binance chốt nến ngày lúc 00:00 UTC. Volume quy đổi sang USDT theo giá mới nhất của nến đang chạy hoặc giá đóng của nến đã chốt. Phạm vi gồm các cặp Spot đang giao dịch. Cặp giữa hai đồng stablecoin hoặc fiat được loại. Alt gồm tài sản ngoài BTC, kể cả tài sản token hóa đang giao dịch trên Spot.</p>
+    </section>
+
+    <section id="futuresHistory" class="futures-history futures-only" hidden>
+      <div class="futures-history-toolbar">
+        <div><strong>Dòng tiền &amp; vị thế Futures</strong><small>Lăn thang số bên phải để zoom · Kéo chart lên/xuống để dịch vùng nhìn</small></div>
+        <div class="context-legend"><span><i class="share-key"></i>Mua chủ động</span><span><i class="funding-key"></i>Funding</span><span><i class="oi-key"></i>OI USDT</span><span><i class="oi-coin-key"></i>OI coin</span></div>
+      </div>
+      <div id="futuresChartWrap" class="futures-chart-wrap">
+        <canvas id="futuresChart" aria-label="Biểu đồ tỷ lệ mua chủ động, Funding, OI notional USDT và OI số lượng coin"></canvas>
+        <div id="futuresTooltip" class="tooltip" hidden></div>
+        <div class="futures-pane-labels" aria-hidden="true"><span>ACTIVE BUY %</span><span>FUNDING %</span><span>OI NOTIONAL · USDT</span><span id="oiCoinPaneLabel">OI SỐ LƯỢNG · COIN</span></div>
+      </div>
+      <p id="oiLoadProgress" class="coverage-note" role="status" aria-live="polite" hidden></p>
+      <p id="futuresCoverage" class="coverage-note">OI lịch sử tự lấy từ kho Binance và API gần đây; độ phủ tùy mã và ngày.</p>
+    </section>
+
+    <footer>
+      <p id="marketNote">Delta = 2 × taker buy quote volume − tổng quote volume. CVD chỉ đại diện <b>Binance Spot</b>, không phải toàn thị trường.</p>
+      <label class="live-toggle"><input id="liveToggle" type="checkbox" checked><span></span>Tự làm mới mỗi 15 giây</label>
+    </footer>
+    </div>
+
+    <section id="newsWorkspace" role="tabpanel" aria-labelledby="newsTab" hidden><div id="terminal">
+<div id="syncBar"><a href="../">← Ma trận</a><button id="health">Đang kết nối Telegram…</button><button id="stOpen">SteLe</button></div>
+<div id="quotes"></div>
+<div id="work">
+<section id="big" class="box">
+<div class="bar"><div id="ranges" class="segments" role="group" aria-label="Khoảng thời gian"></div><div class="tools">
+<button id="focus15" type="button" title="Xem 12 giờ quanh mốc đang chọn, mỗi điểm 15 phút">15p</button>
+<button id="pickDate" title="Chọn thời điểm">Lịch sử</button>
+<button id="atLast" title="Đến cuối dữ liệu giá">Mới nhất</button>
+</div><button id="atNews">Về tin</button></div>
+<form id="goDate" hidden><label>Đến lúc <input id="goTime" required type="datetime-local"></label> UTC+7 <button type="submit">Xem</button><button type="button" id="cancelDate">Đóng</button></form>
+<div id="qbar"><div id="pair"></div><span id="qtime"></span><span id="qstatus"></span><button id="qretry">Thử lại</button><button id="qload">Nhập 15p</button><button id="forget15">Bỏ tệp</button></div><div id="reading"></div>
+<div id="plot" tabindex="0" aria-describedby="navHelp"></div><div id="hint" hidden></div>
+<div class="foot"><span class="colKey"><i></i>Cột vàng · Tin trong ngày</span>
+<div class="zbox" role="group" aria-label="Zoom thời gian NEWS">
+<button id="prevBatch" aria-label="Lùi thời gian">‹</button><button id="minusTime" title="Thu nhỏ (−)" aria-label="Thu nhỏ biểu đồ">−</button>
+<button id="fitTime" title="Xem toàn bộ lịch sử có dữ liệu (0)">Toàn bộ</button>
+<button id="plusTime" title="Phóng to (+)" aria-label="Phóng to biểu đồ">+</button>
+<button id="nextBatch" aria-label="Tiến thời gian">›</button><output id="dayCount" aria-live="off"></output></div>
+<span id="navHelp" hidden>Lăn chuột hoặc chụm hai ngón để thay đổi khoảng xem. Kéo ngang để di chuyển. Dùng phím cộng, trừ hoặc 0 để xem toàn bộ. Lăn trên thang giá để chỉnh độ cao.</span><button id="priceAuto" title="Căn lại trục giá">Tự căn</button><button id="marks">Mốc tin</button><button id="sourceInfo">Nguồn giá</button></div><div class="navTip">Lăn để zoom · Kéo để di chuyển · Bấm đúp trên đường giá để xem chi tiết 15 phút</div><div id="journey" hidden></div>
+</section>
+<section id="wire" class="box">
+<div class="bar" id="wiretabs"></div>
+<div id="toolbar">
+<div class="filterbar"><label id="find"><input type="search" id="query" placeholder="Tìm tin, tài sản, sự kiện…" aria-label="Tìm tin"></label><select aria-label="Nhóm tin" id="category"></select></div>
+<div id="briefControls" hidden><div class="segments" id="bperiod"></div><select id="btag" aria-label="Lọc thẻ"></select></div>
+</div>
+<div id="contextbar" hidden></div>
+<div id="stories" tabindex="0" aria-label="Nội dung tin"></div>
+</section>
+<section id="heads" class="box">
+<div class="bar"><h2><span id="hicon"></span>Headline theo dõi <small id="nheads"></small></h2><button id="expand"></button></div>
+<div id="shortlist" tabindex="0" aria-label="Danh sách headline"></div>
+</section></div>
+<input id="filein" type="file" accept=".js,.json" hidden><dialog id="pop"><div class="bar"><h2 id="label"></h2><button id="dismiss" aria-label="Đóng"></button></div><div id="bodytext"></div></dialog>
+</div>
+
+<div class="news" id="topics"><section class="news-panel news-briefs" aria-labelledby="topicBriefTitle">
+        <header class="news-panel-head news-brief-header">
+          <div class="news-brief-heading"><h3 id="topicBriefTitle">Tin theo chủ đề</h3><p id="topicBriefUnread" aria-live="polite"></p>
+<div id="topicMode" class="news-brief-period" role="group" aria-label="Phạm vi tin theo chủ đề">
+<button id="onlyShort" type="button" class="news-button" aria-pressed="true">Tin ngắn</button>
+<button id="allTopics" type="button" class="news-button" aria-pressed="false">Toàn bộ tin</button></div></div>
+          <div class="news-brief-filters">
+            <div id="topicBriefPeriod" class="news-brief-period" role="group" aria-label="Lọc thời gian theo chủ đề">
+              <button class="news-button" type="button" data-period="all" aria-pressed="true">Tất cả</button>
+              <button class="news-button" type="button" data-period="unread" aria-pressed="false">Chưa đọc</button>
+              <button class="news-button" type="button" data-period="today" aria-pressed="false">1 ngày</button>
+              <button class="news-button" type="button" data-period="week" aria-pressed="false">7 ngày</button>
+            </div>
+            <div class="news-brief-selects">
+<label class="news-field">Tìm tin<input type="search" id="topicFind" placeholder="Tiêu đề, nội dung, nguồn…"></label>
+              <label class="news-field">Nhóm tin<select id="topicBriefGroup"><option value="">Tất cả nhóm</option></select></label>
+              <label class="news-field">Thẻ<select id="topicBriefTag"><option value="">Tất cả thẻ</option></select></label>
+            </div>
+          </div>
+        </header>
+        <p class="news-caption news-brief-feedback" id="topicBriefFeedback" role="status" hidden></p>
+        <div class="news-brief-list" id="topicBriefList" tabindex="0" aria-label="Các nhóm tin"></div>
+      </section></div>
+</section></main>
+<script src="fflate-0.8.3.js"></script>
+<script src="oi-history.js"></script>
+<script src="app.js"></script>
+<script src="spot-market-volume.js"></script>
+<script src="../stele-refs.js"></script>
+<script src="../stele.js"></script>
+<script src="flow.js"></script></body></html>
